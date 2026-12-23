@@ -1,0 +1,4 @@
+interface:
+  display_name: "PaperRelay 实验执行"
+  short_description: "接收已确认的实验要求和附件，按指定任务执行，核对原始证据并打包交回"
+  default_prompt: "使用 $experiment-agent 核对发来的执行单和随附材料，只执行已确认的任务并打包交付。保留失败和负结果，缺件时按运行 ID 报告，不自行调整方案。"

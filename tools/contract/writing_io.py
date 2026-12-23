@@ -1,0 +1,53 @@
+"""Writer-only commands. Accept a pinned release, never an experiment ZIP or reviewer directory."""
+import tempfile
+from pathlib import Path
+
+from .common import control, file_hash, require, sha
+from . import prose
+from .revisions import render
+from .writing_contract import read_packet, source_args
+
+
+def execute(args):
+    if args.action == "lint":
+        return prose.screen(args.source)
+    packet = read_packet(args.packet, args.sha256, args.writer)
+    if args.action == "check":
+        return dict(gate="WRITING_READY" if packet["targets"] else "WRITING_HELD",
+                    project=packet["project"], writer=packet["writer"], writing_sha256=args.sha256,
+                    available=list(packet["targets"]), held_targets=list(packet["held"]), manuscript_authorized=False)
+    require(packet["targets"], "unavailable writing targets, wait for an independent release")
+    dest = args.dest
+    require(not dest.exists() and not dest.is_symlink(), "use a new writing directory")
+    require(args.packet.parent.resolve() != dest.resolve() and not any(
+            root in dest.resolve().parents for root in [args.packet.resolve(), args.edits.resolve()]),
+            "invalid writing destination")
+    status, files = render(packet, args, propose=args.action == "propose")
+    require(sha(control(args.packet)) == args.sha256, "handoff changed during writing")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".writer-") as tmp:
+        out = Path(tmp) / "out"
+        out.mkdir()
+        for name, data in files.items():
+            (out / name).write_bytes(data)
+            require(file_hash(out / name) == sha(data), f"{name}: writing read-back failed")
+        require(not dest.exists() and not dest.is_symlink(), "writing directory already exists")
+        out.rename(dest)
+    return status
+
+
+def add_parser(commands):
+    parser = commands.add_parser("writing", help="check a release, propose passages or prepare an authorized copy")
+    actions = parser.add_subparsers(dest="action", required=True)
+    lint = actions.add_parser("lint", help="screen a manuscript for defensive prose, without editing it")
+    lint.add_argument("source", type=Path)
+    for name, label in (("check", "validate a writing handoff without creating a draft"),
+                        ("propose", "present evidence-linked suggestions for author review"),
+                        ("revise", "prepare only authorized passages in a new writer directory")):
+        cmd = actions.add_parser(name, help=label)
+        cmd.add_argument("packet", type=Path, help="reviewer's writing.json")
+        cmd.add_argument("--sha256", required=True, help="independently received handoff digest")
+        cmd.add_argument("--writer", required=True)
+        if name != "check":
+            cmd.add_argument("dest", type=Path, help="new writer-owned directory")
+            source_args(cmd, approval=name == "revise")

@@ -1,0 +1,201 @@
+{
+  "protocol": "1.0",
+  "project": "synthetic-pairs",
+  "mode": "project",
+  "revision": 1,
+  "previous_record_sha256": null,
+  "changes": "首次整理合成数据，检索、访问情况与日期均为模拟。",
+  "scope": "用合成表检验两个方法在固定任务集合上的平均差和排名敏感性。",
+  "constraints": "仅做离线再分析，A 与 B 均为百分制，按任务等权。禁止外推到真实模型。",
+  "cutoff": "2000-01-01",
+  "selection_rule": "仅纳入能核对任务、分组与 A 和 B 分数的合成原表。相同文件只计一次。",
+  "stop_reason": "已核完演示目录内获准使用的表格，未获跨站点原表。",
+  "blind_spots": "没有真实训练记录或外部样本，不能判断外部有效性。",
+  "searches": [
+    {
+      "id": "L1",
+      "date": "2000-01-01",
+      "purpose": "local",
+      "channel": "合成示例目录，模拟核查",
+      "query": "逐行核对成对记录、数据集和字段",
+      "outcome": "reviewed",
+      "notes": "保留原表并归并一次重复登记。"
+    },
+    {
+      "id": "L2",
+      "date": "2000-01-01",
+      "purpose": "challenge",
+      "channel": "合成示例目录，模拟核查",
+      "query": "是否存在 B 不高于 A 的任务，是否有同一组两项差值均为负",
+      "outcome": "reviewed",
+      "notes": "D02 和 D03 中有反向差值，D05 两项同分。"
+    },
+    {
+      "id": "L3",
+      "date": "2000-01-01",
+      "purpose": "discovery",
+      "channel": "合成示例目录，模拟核查",
+      "query": "查看演示目录的跨站点资料说明",
+      "outcome": "reviewed",
+      "notes": "模拟仅有一份摘要条目。"
+    },
+    {
+      "id": "L4",
+      "date": "2000-01-01",
+      "purpose": "challenge",
+      "channel": "合成示例目录，模拟核查",
+      "query": "核对外站点数据是否与本表重复",
+      "outcome": "blocked",
+      "notes": "没有获准访问外站原表。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "locator": "inputs/observations.csv",
+      "evidence": "人为构造的 7 组、14 对观测，演示交接。",
+      "limitations": "没有独立样本或实际训练记录。",
+      "work_id": "W1",
+      "searches": [
+        "L1",
+        "L2"
+      ],
+      "type": "data",
+      "title": "演示用成对分数表",
+      "version": "模拟原表 v1",
+      "local_sha256": "85b8c32bc30e45dd36df7be3b9e10d696dfab9dbe8b4c07ae36b80ea2c684c7c",
+      "access": "primary",
+      "standing": "current",
+      "decision": "include",
+      "reason": "原表具备配对键、分组与两列分数。"
+    },
+    {
+      "id": "S2",
+      "work_id": "W2",
+      "searches": [
+        "L3"
+      ],
+      "type": "other",
+      "title": "未核验的跨站点摘要，纯属模拟",
+      "version": "演示条目 v1",
+      "locator": "https://example.invalid/synthetic-abstract",
+      "local_sha256": null,
+      "access": "abstract",
+      "standing": "uncertain",
+      "decision": "lead",
+      "reason": "仅见模拟摘要，不能核对原始分数。",
+      "evidence": "仅有跨站点的文字描述。",
+      "limitations": "没有可核实的研究或数据。"
+    },
+    {
+      "id": "S3",
+      "locator": "inputs/observations.csv",
+      "evidence": "人为构造的 7 组、14 对观测，演示交接。",
+      "limitations": "没有独立样本或实际训练记录。",
+      "work_id": "W1",
+      "searches": [
+        "L1"
+      ],
+      "type": "data",
+      "title": "演示用成对分数表",
+      "version": "模拟原表 v1",
+      "local_sha256": "85b8c32bc30e45dd36df7be3b9e10d696dfab9dbe8b4c07ae36b80ea2c684c7c",
+      "access": "primary",
+      "standing": "current",
+      "decision": "duplicate",
+      "reason": "重复登记了 S1，文件字节完全相同。"
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "方法 B 的任务均分是否更高？",
+      "counterexample": "有的任务上 B 较低，总体均差可能为负。",
+      "gap": "单项分差有正有负，逐项谁胜不能直接回答平均差方向。",
+      "comparison": "对本表相同任务的 B、A 分数做配对比较。",
+      "minimum_evidence": "逐任务键、配对分数、任务权重及分母。",
+      "recommendation": "primary",
+      "rationale": "可只用已授权的固定表格核对。",
+      "blockers": [],
+      "challenge_searches": [
+        "L2"
+      ],
+      "next_step": "请计划端明确统计单位、配对和缺失处理。",
+      "links": [
+        {
+          "source_id": "S1",
+          "relation": "support",
+          "position": "D01，U01",
+          "observation": "A 为 84，B 为 87。",
+          "applicability": "该行体现正向分差，无法说明总体方向。"
+        },
+        {
+          "source_id": "S1",
+          "relation": "challenge",
+          "position": "D02，U03",
+          "observation": "A 为 94，B 为 90。",
+          "applicability": "不能宣称每项均有提升。"
+        }
+      ],
+      "question_type": "open",
+      "type_reason": "探索已固定的合成观测中任务分差，全程不提出新模型。",
+      "benchmarks": []
+    },
+    {
+      "id": "Q2",
+      "question": "移除任一完整数据集是否改变首位？",
+      "counterexample": "大量任务排序相同也可能因单组差异较大而变号。",
+      "gap": "同一组内多项差值方向可能一致，首位能否经受整组移除仍须验证。",
+      "comparison": "全表的首位与每次移除完整一组后的首位。",
+      "minimum_evidence": "完整组键、每次保留的任务清单、两种分数、同分规则。",
+      "recommendation": "alternative",
+      "rationale": "可以用同一张表评价对个别组的依赖。",
+      "blockers": [],
+      "challenge_searches": [
+        "L2"
+      ],
+      "next_step": "请计划端明确移除规则和首位并列判定。",
+      "links": [
+        {
+          "source_id": "S1",
+          "relation": "challenge",
+          "position": "D03，U05、U06",
+          "observation": "两项的 B 分数均低于 A，差值分别为 −7 和 −2。",
+          "applicability": "需核查整组移除对首位的影响，不能将各折视作独立实验。"
+        }
+      ],
+      "question_type": "open",
+      "type_reason": "描述已有排名的分组敏感性，未主张新模型优越。",
+      "benchmarks": []
+    },
+    {
+      "id": "Q3",
+      "question": "这一排序能否推广到另一个站点？",
+      "counterexample": "来自另一站点的独立任务可能得到相反排序。",
+      "gap": "模拟摘要无法说明外站采样和任务范围。",
+      "comparison": "以相同定义比较原站和独立站点的排序。",
+      "minimum_evidence": "获准使用的站点标识、任务配对、外站分数和重叠检查。",
+      "recommendation": "hold",
+      "rationale": "跨站点问题超出当前项目的可验证范围。",
+      "blockers": [
+        "缺少已授权的外站原表。"
+      ],
+      "challenge_searches": [
+        "L4"
+      ],
+      "next_step": "获取合法可用的独立材料并核实重叠，或保留当前边界。",
+      "links": [
+        {
+          "source_id": "S2",
+          "relation": "lead",
+          "position": "模拟摘要首句",
+          "observation": "仅提到另一个站点。",
+          "applicability": "未见跨站点数据和口径，不形成证据。"
+        }
+      ],
+      "question_type": "open",
+      "type_reason": "探索外部可用性边界，暂时没有独立样本。",
+      "benchmarks": []
+    }
+  ]
+}

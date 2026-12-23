@@ -1,0 +1,7 @@
+{
+  "source": "inputs/observations.csv",
+  "method": "B-minus-A",
+  "weight": "equal-per-unit",
+  "unit": "percentage-points",
+  "drop": "all rows of the named dataset, or none for ALL"
+}

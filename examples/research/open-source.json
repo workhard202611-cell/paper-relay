@@ -1,0 +1,373 @@
+{
+  "protocol": "1.0",
+  "project": "research-handoff-study",
+  "mode": "topic",
+  "revision": 1,
+  "previous_record_sha256": null,
+  "changes": "首轮比较，记录可复查的实现位置和可进一步检验的问题。",
+  "scope": "针对论文调研到实验规划的交接，哪些开源做法值得借鉴，哪些实际收益仍需检验？",
+  "constraints": "只用公开仓库的一手说明及源码，未执行上游系统。可用脱敏合成材料设计小型离线核对，真实科研效果须另行评价。",
+  "cutoff": "2026-12-21",
+  "selection_rule": "有公开代码和可直接定位的一手材料，覆盖任务界定、论文检索、筛选、证据收集或反馈。按作用选代表，给出精读集合，未穷举全部仓库。",
+  "stop_reason": "从候选到交接的关键步骤均找到可复查实例，已回查历史快照、排序与可选反馈等易误读的能力边界。跨系统效率和效果缺少共同测试资料。",
+  "blind_spots": "定向查阅七个项目，未验证运行环境、服务现状或跨领域代表性。没有在同一批课题上对跑，也未开展系统综述。",
+  "searches": [
+    {
+      "id": "L1",
+      "date": "2026-12-21",
+      "purpose": "discovery",
+      "channel": "GitHub 项目说明及流程实现",
+      "query": "逐一定位 clarify_with_user、structured object、QuestionToQuery、dedupe、prioritize、Gather Evidence 和 feedback。",
+      "outcome": "reviewed",
+      "notes": "按科研调研的工作步骤定向查阅，下表只列进入精读的原始材料。"
+    },
+    {
+      "id": "L2",
+      "date": "2026-12-21",
+      "purpose": "challenge",
+      "channel": "Asta、ASReview 与 PaperQA 原始说明",
+      "query": "核对 reproducing、prioritize、Gather Evidence。相关性判断能否替代逐条原文核验？",
+      "outcome": "reviewed",
+      "notes": "版本、用途与处理环节不同，不能将检索排序或生成摘要当成独立核验。"
+    },
+    {
+      "id": "L3",
+      "date": "2026-12-21",
+      "purpose": "challenge",
+      "channel": "STORM、OpenScholar 源码及 README",
+      "query": "检查 disable_perspective、use_feedback、ss_retriever 及反馈分支。是否每次都会补检？",
+      "outcome": "reviewed",
+      "notes": "可选路径不能被表述为所有运行都执行，也没有据此推断效果大小。"
+    },
+    {
+      "id": "L4",
+      "date": "2026-12-21",
+      "purpose": "challenge",
+      "channel": "Open Deep Research 的评测说明与 Asta 公开版说明",
+      "query": "查找 benchmark 与 reproducing，核对任务、版本和指标可比性。",
+      "outcome": "reviewed",
+      "notes": "这两份材料没有为七个系统给出同题、同预算的移交对照。"
+    },
+    {
+      "id": "L5",
+      "date": "2026-12-21",
+      "purpose": "followup",
+      "channel": "GitHub README 文本查找",
+      "query": "在 PaperQA 和 STORM 的 README 中分别查找精确词 limitations。",
+      "outcome": "empty",
+      "notes": "这次关键词查找无命中。不能由此推断项目没有限制。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "work_id": "W1",
+      "searches": [
+        "L1",
+        "L4"
+      ],
+      "type": "software",
+      "title": "Open Deep Research 调研控制流程",
+      "version": "GitHub 文件 blob 279dbffd9e49e07962fb4e1cfeff79e45adc43e9，同一仓库的 README.md 文件 blob 5bfa38ac55fc7a5835b3d5c9a848d71e74c68d60",
+      "locator": "https://github.com/langchain-ai/open_deep_research/blob/1b7d2e80db9faa586165c60e09096dbbfd483a64/src/open_deep_research/deep_researcher.py#L60-L122",
+      "local_sha256": null,
+      "access": "primary",
+      "standing": "current",
+      "decision": "include",
+      "reason": "区分任务界定与后续检索。",
+      "evidence": "先澄清任务并生成简报，循环有结束条件。评测说明采用 Deep Research Bench。",
+      "limitations": "限制轮次只控制开销，无法证明覆盖全面。"
+    },
+    {
+      "id": "S2",
+      "work_id": "W2",
+      "searches": [
+        "L1",
+        "L2",
+        "L4"
+      ],
+      "type": "software",
+      "title": "Asta Paper Finder 公开版说明",
+      "version": "GitHub 文件 blob b8c983ae8963b1132ea2b488fb5cca9d612ec198",
+      "locator": "https://github.com/allenai/asta-paper-finder/blob/6eb513837c5049b2d264ee92b412705f327ecf44/README.md#L5-L11",
+      "local_sha256": null,
+      "access": "primary",
+      "standing": "current",
+      "decision": "include",
+      "reason": "区分检索意图与结果核验。",
+      "evidence": "按结构化意图选择流程，并判断候选与请求的关系。",
+      "limitations": "公开库记录的是用于复现实验的历史快照，不能代替当前在线服务的实测。"
+    },
+    {
+      "id": "S3",
+      "work_id": "W3",
+      "searches": [
+        "L1",
+        "L3"
+      ],
+      "type": "software",
+      "title": "STORM 视角与问题生成",
+      "version": "GitHub 文件 blob d6b892957e5ef2c68d659c294bf64a02c9135b2e",
+      "locator": "https://github.com/stanford-oval/storm/blob/fb951af7744dab086e34962e9bc6fe878e145f83/knowledge_storm/storm_wiki/modules/knowledge_curation.py#L154-L160",
+      "local_sha256": null,
+      "access": "primary",
+      "standing": "current",
+      "decision": "include",
+      "reason": "核对从不同立场形成检索问题的实现。",
+      "evidence": "可以从不同视角提问并把问题转为检索词。",
+      "limitations": "视角功能可被关闭，多种视角也不等同于多个独立来源。"
+    },
+    {
+      "id": "S4",
+      "work_id": "W4",
+      "searches": [
+        "L1"
+      ],
+      "type": "software",
+      "title": "CoLRev 工作流程",
+      "version": "GitHub 文件 blob 493fef1065b9c6b77863dbd1ffd32c7f393f9311，同一仓库的 colrev/ops/screen.py 文件 blob 42e77d2a87a1346efbd522d8744de65ed963c73a",
+      "locator": "https://github.com/CoLRev-Environment/colrev/blob/cb6a356e41e078849e48dafab84d3d491528df6f/README.md#L34",
+      "local_sha256": null,
+      "access": "primary",
+      "standing": "current",
+      "decision": "include",
+      "reason": "核对检索后如何组织筛选过程。",
+      "evidence": "去重和筛选在全文准备及综合之前有独立位置。",
+      "limitations": "流程说明不能证明具体综述的纳入判断正确。"
+    },
+    {
+      "id": "S5",
+      "work_id": "W5",
+      "searches": [
+        "L1",
+        "L2"
+      ],
+      "type": "software",
+      "title": "ASReview LAB 主动学习说明",
+      "version": "GitHub 文件 blob 696d78351fc909f2c00b9d76b11985028223b49a",
+      "locator": "https://github.com/asreview/asreview/blob/dbee8dfe0c4e7ca41b41d52b5d3a34e939a813a3/README.md#L33-L34",
+      "local_sha256": null,
+      "access": "primary",
+      "standing": "current",
+      "decision": "include",
+      "reason": "核对候选阅读优先级的含义。",
+      "evidence": "主动学习利用已有标注调整候选记录的优先顺序。",
+      "limitations": "优先级本身无法说明低排序文献应排除。"
+    },
+    {
+      "id": "S6",
+      "work_id": "W6",
+      "searches": [
+        "L1",
+        "L2"
+      ],
+      "type": "software",
+      "title": "PaperQA 问答步骤",
+      "version": "GitHub 文件 blob af05b404aacd6aa3bc6792fcfb650902fc666c1f",
+      "locator": "https://github.com/Future-House/paper-qa/blob/c692d0dfeac4a0296599f7fe21a253a58b7ac12a/README.md#L231-L238",
+      "local_sha256": null,
+      "access": "primary",
+      "standing": "current",
+      "decision": "include",
+      "reason": "核对来源搜集与回答生成的关系。",
+      "evidence": "检索候选、搜集证据、生成回答分步描述。",
+      "limitations": "生成的片段摘要与相关性评分仍需回到原材料判断。"
+    },
+    {
+      "id": "S7",
+      "work_id": "W7",
+      "searches": [
+        "L1",
+        "L3"
+      ],
+      "type": "software",
+      "title": "OpenScholar 反馈与修订",
+      "version": "GitHub 文件 blob 46a582b5c3a718ff104f046012d9a9ae8cceb0a2，同一仓库的 README.md 文件 blob ad301fb379f4627729b39669abb6f6c6e094258a",
+      "locator": "https://github.com/AkariAsai/OpenScholar/blob/0e9b8fb912273d3dae39e593da86e4f6d3bf8de1/src/open_scholar.py#L639-L675",
+      "local_sha256": null,
+      "access": "primary",
+      "standing": "current",
+      "decision": "include",
+      "reason": "比较补检与直接改写。",
+      "evidence": "实现包含反馈、直接修订及在特定配置下追加检索的路径。反馈循环与调用外部检索可分别配置。",
+      "limitations": "只有满足条件才会追加检索，未运行或测量收益。"
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "在同一批材料上，分开记录候选、筛选和原文证据，能否减少交给计划端的无依据判断？",
+      "counterexample": "即使填写了完整字段，计划端仍可能遇到引文与判断不符，或花费更多时间而没有降低错误率。",
+      "gap": "已有项目分别组织筛选或提取证据。上述材料不能说明在哪些情况下能减少交接错误。",
+      "comparison": "对相同的合成候选集和同一份独立判据，分别核验自由简报与带定位、筛选理由的简报。",
+      "minimum_evidence": "同一候选集、已知错误与重复项、两种交接件、接收者逐条核对记录及耗时。",
+      "recommendation": "primary",
+      "rationale": "影响从调研到实验的第一步，可用脱敏案例先核验错误能否被识别。",
+      "blockers": [],
+      "challenge_searches": [
+        "L2"
+      ],
+      "next_step": "如开展验证，请先定义无依据判断的分母和独立判据，区分形式缺失与语义错误。",
+      "links": [
+        {
+          "source_id": "S2",
+          "relation": "challenge",
+          "position": "README.md 第 5、11 行",
+          "observation": "意图分类和相关性判断依赖公开快照的流程。",
+          "applicability": "不能把意图匹配等同于读过原文。"
+        },
+        {
+          "source_id": "S4",
+          "relation": "support",
+          "position": "README.md 第 34 行，colrev/ops/screen.py 第 88–117 行",
+          "observation": "检索、去重、筛选与综合分列。筛选记录可关联设置中的条件。",
+          "applicability": "可借鉴筛选留痕，不能据此声称减少了错误。"
+        },
+        {
+          "source_id": "S5",
+          "relation": "challenge",
+          "position": "README.md 第 33–34 行",
+          "observation": "先前标注影响阅读顺序。",
+          "applicability": "低排序不能自动作为排除理由。"
+        },
+        {
+          "source_id": "S6",
+          "relation": "support",
+          "position": "README.md 第 231–238 行",
+          "observation": "证据收集独立于候选检索和回答生成。",
+          "applicability": "保留原文位置便于接收者回查，效果待测。"
+        }
+      ],
+      "question_type": "open",
+      "type_reason": "考察调研步骤对交接的影响，不提出基准竞争模型。",
+      "benchmarks": [],
+      "appraisal": {
+        "closest_sources": [
+          "S4",
+          "S6"
+        ],
+        "contribution": "extension",
+        "overlap": "既有工具已分别支持筛选留痕、检索和证据收集。",
+        "difference": "把相同材料分成两类交接件，改由独立计划端核对每个判断，比较漏检和核对时间。",
+        "resources": "先用脱敏合成材料、两种交接件和独立复核记录。主要投入是设计判据与逐条复核。",
+        "risk": "熟悉某一版式会影响核对速度，且自动检查只能发现部分形式错误。",
+        "stop_if": "若独立核对者无法就哪些判断缺少依据达成一致，先修订判据。"
+      }
+    },
+    {
+      "id": "Q2",
+      "question": "在相同检查预算下，逐问题追查反例，能否比只从一个角度检索更早发现致命限制？",
+      "counterexample": "多个提问方向可能产生相同来源，追加检索也可能挤占全文核对时间。",
+      "gap": "多视角提问和补检路径已有实现，是否能识别隐藏的不适用条件尚需对照。",
+      "comparison": "给定同一份含已知反例的材料，比较常规检索和逐问题核查，在同等时间内能否识别限制。",
+      "minimum_evidence": "固定候选池、事先标注的反例、每次查询记录、检索耗时、发现时点与误报记录。",
+      "recommendation": "alternative",
+      "rationale": "当材料之间存在不一致或适用范围狭窄时值得优先核验。",
+      "blockers": [],
+      "challenge_searches": [
+        "L3"
+      ],
+      "next_step": "如开展验证，请区分没查到、无权限、查到但不适用和确实矛盾。",
+      "links": [
+        {
+          "source_id": "S1",
+          "relation": "context",
+          "position": "deep_researcher.py 第 60、118、247 行",
+          "observation": "澄清、简报与循环上限分别处理。",
+          "applicability": "停止条件有助说明预算，不能保证查全。"
+        },
+        {
+          "source_id": "S3",
+          "relation": "support",
+          "position": "knowledge_curation.py 第 85、154–160 行",
+          "observation": "有按视角提问及把问题转换成查询的逻辑。",
+          "applicability": "可设计不同角度的反例检索。"
+        },
+        {
+          "source_id": "S3",
+          "relation": "challenge",
+          "position": "knowledge_curation.py 第 352–375 行",
+          "observation": "实现显式允许关闭视角步骤。",
+          "applicability": "不能把该选项视作所有执行的共有步骤。"
+        },
+        {
+          "source_id": "S7",
+          "relation": "support",
+          "position": "open_scholar.py 第 639–675 行",
+          "observation": "反思之后可以在启用检索时继续寻找材料。",
+          "applicability": "支持按未解决问题回查。"
+        },
+        {
+          "source_id": "S7",
+          "relation": "challenge",
+          "position": "README.md 第 129、135 行",
+          "observation": "反馈与外部检索分别有配置项。",
+          "applicability": "不能把每次反馈当成新增独立证据。"
+        }
+      ],
+      "question_type": "open",
+      "type_reason": "比较调研策略发现遗漏的机制与代价。",
+      "benchmarks": [],
+      "appraisal": {
+        "closest_sources": [
+          "S3",
+          "S7"
+        ],
+        "contribution": "hypothesis",
+        "overlap": "多视角提问和反馈补检已有实现。",
+        "difference": "在同一时间预算下，以首次识别已知限制的时间和误报为结果，单独检验逐问题反查。",
+        "resources": "需要固定材料池、预先标注的反例、计时和检索日志。先确认小规模样例可复核。",
+        "risk": "重复来源、材料顺序和提问次数可能共同影响发现时点。",
+        "stop_if": "若两组可读资料或实际检索时长无法对齐，先暂停组间比较。"
+      }
+    },
+    {
+      "id": "Q3",
+      "question": "这七套工具中哪套最能减少真实课题从调研到计划的返工？",
+      "counterexample": "不同任务、版本和接口预算可能使排名反转。",
+      "gap": "七个项目承担的任务不尽相同，现有材料不提供统一协议下的真实课题对照。",
+      "comparison": "限定同一可比子任务、相同版本与预算，对同组课题比较接收后的核实和退回情况。",
+      "minimum_evidence": "授权的任务集、统一判据、版本锁定、重跑记录、独立复核与总成本。",
+      "recommendation": "hold",
+      "rationale": "本轮可以形成设计取舍，无法据此给工具做效果排名。",
+      "blockers": [
+        "缺少同题、同预算、同验收口径的真实任务记录。"
+      ],
+      "challenge_searches": [
+        "L4"
+      ],
+      "next_step": "只有在需要选择实际运行后端时，再界定可比子任务并取得测试材料。",
+      "links": [
+        {
+          "source_id": "S1",
+          "relation": "challenge",
+          "position": "README.md 第 85 行",
+          "observation": "说明采用 Deep Research Bench。",
+          "applicability": "与本项目希望衡量的返工情况不是同一指标。"
+        },
+        {
+          "source_id": "S2",
+          "relation": "challenge",
+          "position": "README.md 第 5 行",
+          "observation": "本次可读版本属于研究快照。",
+          "applicability": "不能把快照评测当作实时服务结果。"
+        }
+      ],
+      "question_type": "open",
+      "type_reason": "研究真实选型和返工条件，尚无统一的模型基准。",
+      "benchmarks": [],
+      "appraisal": {
+        "closest_sources": [
+          "S1",
+          "S2"
+        ],
+        "contribution": "unresolved",
+        "overlap": "已有系统提供各自的评测或可复现实验的代码快照。",
+        "difference": "设想以真实课题交接后的退回率和返工时间进行同条件比较，当前没有共同测量。",
+        "resources": "需要授权的同一批真实课题、统一执行预算、版本锁定与多名独立接收者。",
+        "risk": "各工具任务不同，直接排名会混入版本差异与适用场景差异。",
+        "stop_if": "未取得可比任务、授权与完整退回记录前，继续暂缓。"
+      }
+    }
+  ]
+}

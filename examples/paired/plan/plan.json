@@ -1,0 +1,161 @@
+{
+  "protocol": "1.0",
+  "project": "synthetic-pairs",
+  "revision": 1,
+  "supersedes": null,
+  "changes": "演示版初次定稿，所有角色均为模拟。",
+  "intake_ref": "demo-planner/received-S1",
+  "inputs": [
+    {
+      "path": "inputs/config.json",
+      "purpose": "固定分析口径"
+    },
+    {
+      "path": "inputs/observations.csv",
+      "purpose": "合成得分源表"
+    }
+  ],
+  "deferred": [],
+  "experiments": [
+    {
+      "id": "E01",
+      "questions": [
+        "Q1",
+        "Q2"
+      ],
+      "kind": "analysis",
+      "design": "对全部 14 项任务同时比较 A 与 B。",
+      "data_policy": "固定输入 observations.csv。每组两项，按 unit_id 对齐，不填补或丢弃缺失对。",
+      "selection": "固定 A 为参照。仅做描述性复算，无训练、筛选或调参。",
+      "pairing": "同任务内比较 B 和 A，完整配对。无随机步骤，seed 为 none。",
+      "analysis": "先取任务差再等权平均。按精确差符号排名，零为并列。无需推断检验。",
+      "acceptance": "与冻结输入 14 个 ID 逐行相符，完整重算。",
+      "device": {
+        "policy": "record"
+      },
+      "files": [
+        {
+          "path": "pairs.csv",
+          "kind": "raw",
+          "description": "本次实际纳入的逐任务配对，不含汇总或四舍五入。",
+          "columns": [
+            "run_id",
+            "unit_id",
+            "dataset",
+            "a",
+            "b"
+          ],
+          "key": [
+            "run_id",
+            "unit_id"
+          ]
+        },
+        {
+          "path": "select_pairs.py",
+          "kind": "code",
+          "description": "按计划从冻结输入选取配对。",
+          "columns": [],
+          "key": []
+        },
+        {
+          "path": "summarize.py",
+          "kind": "recompute",
+          "description": "由配对表复算差和首位。",
+          "columns": [],
+          "key": []
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "questions": [
+        "Q2"
+      ],
+      "kind": "analysis",
+      "design": "每折按数据集同时去掉两项任务，比较 A 与 B。",
+      "data_policy": "固定输入 observations.csv。每组两项，按 unit_id 对齐，不填补或丢弃缺失对。",
+      "selection": "固定 A 为参照。仅做描述性复算，无训练、筛选或调参。",
+      "pairing": "同任务内比较 B 和 A，完整配对。无随机步骤，seed 为 none。",
+      "analysis": "先取任务差再等权平均。按精确差符号排名，零为并列。无需推断检验。",
+      "acceptance": "按 split 字段移除指定数据集。每折 12 个特定 ID，无缺失。试交 D01，正式交付 7 折。",
+      "device": {
+        "policy": "record"
+      },
+      "files": [
+        {
+          "path": "pairs.csv",
+          "kind": "raw",
+          "description": "本次实际纳入的逐任务配对，不含汇总或四舍五入。",
+          "columns": [
+            "run_id",
+            "unit_id",
+            "dataset",
+            "a",
+            "b"
+          ],
+          "key": [
+            "run_id",
+            "unit_id"
+          ]
+        },
+        {
+          "path": "select_pairs.py",
+          "kind": "code",
+          "description": "按计划从冻结输入选取配对。",
+          "columns": [],
+          "key": []
+        },
+        {
+          "path": "summarize.py",
+          "kind": "recompute",
+          "description": "由配对表复算差和首位。",
+          "columns": [],
+          "key": []
+        }
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "id": "T1",
+      "question_id": "Q1",
+      "location": "表 1 · 全部任务均差",
+      "claim": "在完整的 14 项任务上比较均分。",
+      "requires": [
+        "E01"
+      ]
+    },
+    {
+      "id": "T2",
+      "question_id": "Q2",
+      "location": "图 1 · 留一数据集后的首位",
+      "claim": "检查各折首位相对全部任务有无变化。",
+      "requires": [
+        "E01",
+        "E02"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "delta",
+      "definition": "B 减 A，以未舍入的百分制分数相减。",
+      "unit": "百分点",
+      "direction": "higher",
+      "aggregation": "组内逐任务等权平均，分母为实际配对数。缺失对导致验收失败。",
+      "na_codes": [],
+      "atol": "1e-10",
+      "rtol": "0"
+    },
+    {
+      "id": "winner",
+      "definition": "均差为正记 1，负记 -1，精确相等记 0。",
+      "unit": "类别编码",
+      "direction": "report",
+      "aggregation": "使用未舍入差值和的符号，不按显示值判并列。",
+      "na_codes": [],
+      "atol": "0",
+      "rtol": "0"
+    }
+  ]
+}

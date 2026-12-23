@@ -1,0 +1,11 @@
+benchmark,split,model,version,Acc,Rob,Recall,Time,Memory
+B,test,M01,v1,91,75,69,17,119
+B,test,M02,v1,82,85,70,16,118
+B,test,M03,v1,83,77,79,15,117
+B,test,M04,v1,84,78,72,7,116
+B,test,M05,v1,85,79,73,13,109
+B,test,M06,v1,91,80,74,12,114
+B,test,M07,v1,87,85,75,11,113
+B,test,M08,v1,89,83,77,9,110
+B,test,M09,v1,88,82,76,7,109
+B,test,M10,v1,91,85,79,7,109

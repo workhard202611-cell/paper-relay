@@ -1,0 +1,19 @@
+# Local research materials and unpublished drafts
+/workspace/
+
+# Local credentials and environment settings
+.env
+.env.*
+!.env.example
+
+# Desktop metadata
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+/.pytest_cache/
+/.ruff_cache/
+.coverage

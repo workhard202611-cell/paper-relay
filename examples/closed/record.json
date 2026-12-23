@@ -1,0 +1,530 @@
+{
+  "protocol": "1.0",
+  "project": "synthetic-closed",
+  "mode": "project",
+  "revision": 1,
+  "previous_record_sha256": null,
+  "changes": "全为模拟的首次调研。没有真实模型、论文、榜单或设备测量。",
+  "scope": "用两张独立构造的模拟基准表演示封闭性问题的逐模型验收。",
+  "constraints": "仅作离线校验器演练，所有数值为人为构造。不得据此主张任何真实性能或发表结论。",
+  "cutoff": "2000-01-01",
+  "selection_rule": "每张合成表在固定赛道下的全部十个模型都入选，每个模型五项指标，不按后续结果更改。",
+  "stop_reason": "已核完两张模拟表中的全部行。",
+  "blind_spots": "基准认可度、方法公认地位、来源和测量过程均为假设，仅测试流程和边界。",
+  "searches": [
+    {
+      "id": "L1",
+      "date": "2000-01-01",
+      "channel": "模拟本地目录",
+      "purpose": "sota",
+      "query": "读取 A.csv 中全部模拟基准条目与对照指标。",
+      "outcome": "reviewed",
+      "notes": "模拟全部纳入，未按模型的优劣改变名单。"
+    },
+    {
+      "id": "L2",
+      "date": "2000-01-01",
+      "channel": "模拟本地目录",
+      "purpose": "sota",
+      "query": "读取 B.csv 中全部模拟基准条目与对照指标。",
+      "outcome": "reviewed",
+      "notes": "模拟全部纳入，未按模型的优劣改变名单。"
+    },
+    {
+      "id": "L3",
+      "date": "2000-01-01",
+      "channel": "模拟本地目录",
+      "purpose": "challenge",
+      "query": "核对两个模拟基准的速度和内存是否可能改变结论。",
+      "outcome": "reviewed",
+      "notes": "资源用量按越低越好计，不能按准确率方向排序。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "work_id": "W1",
+      "searches": [
+        "L1",
+        "L3"
+      ],
+      "type": "data",
+      "title": "模拟基准 A 的合成对照表",
+      "version": "v1 模拟榜单",
+      "locator": "A.csv",
+      "local_sha256": "0c80c2881405cf3659d31d519da59793edf4fe9c0bfc1ca088d10358a15e313d",
+      "access": "primary",
+      "standing": "current",
+      "decision": "include",
+      "reason": "原表可逐行核对并完整覆盖全部指标。",
+      "evidence": "模拟固定测试赛道 A 的 M01 至 M10 共十行，每行五项数值。",
+      "limitations": "人工构造文件，不能证明真实领域公认程度或性能。"
+    },
+    {
+      "id": "S2",
+      "work_id": "W2",
+      "searches": [
+        "L2",
+        "L3"
+      ],
+      "type": "data",
+      "title": "模拟基准 B 的合成对照表",
+      "version": "v1 模拟榜单",
+      "locator": "B.csv",
+      "local_sha256": "412fe20d4aa0f9f1e97e0c6d291b7b31cdbb6c0038d89d064290a3fe6b2b4594",
+      "access": "primary",
+      "standing": "current",
+      "decision": "include",
+      "reason": "原表可逐行核对并完整覆盖全部指标。",
+      "evidence": "模拟固定测试赛道 B 的 M01 至 M10 共十行，每行五项数值。",
+      "limitations": "人工构造文件，不能证明真实领域公认程度或性能。"
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "候选模型能否在两个模拟基准上同时达到事先约定的模型比较要求？",
+      "question_type": "closed",
+      "type_reason": "提出一个待比较模型，冻结基准、指标、对手和严格胜出条件。",
+      "counterexample": "任何一个基准只对 7 个对手赢下至少 4 项指标，整个问题都未达标。",
+      "gap": "已知对手在不同指标上各有优势，新模型的逐模型胜项仍需独立核实。",
+      "comparison": "两个固定测试集分别比较，每个基准包含十个对照和五个核心指标。",
+      "minimum_evidence": "原始模拟观测、五个核心指标的未舍入结果、冻结对照表和独立复算。",
+      "recommendation": "primary",
+      "rationale": "该示例用于核对双层 80% 条件和并列处理。",
+      "blockers": [],
+      "challenge_searches": [
+        "L3"
+      ],
+      "next_step": "计划端登记同一个候选模型与两个基准的全部核心结果单元。",
+      "links": [
+        {
+          "source_id": "S1",
+          "relation": "challenge",
+          "position": "A.csv 的 M09、M10 行",
+          "observation": "强对照的部分资源指标占优，单看准确率可能得出不同判断。",
+          "applicability": "保留全部方向和完整对照分母，只对模拟条件负责。"
+        },
+        {
+          "source_id": "S2",
+          "relation": "challenge",
+          "position": "B.csv 的 M09、M10 行",
+          "observation": "强对照的部分资源指标占优，单看准确率可能得出不同判断。",
+          "applicability": "保留全部方向和完整对照分母，只对模拟条件负责。"
+        }
+      ],
+      "benchmarks": [
+        {
+          "id": "A",
+          "family": "FamilyA",
+          "name": "模拟基准 A",
+          "version": "v1",
+          "split": "test",
+          "protocol": "模拟统一赛道，固定输入、划分、计量单位与评分程序。",
+          "recognition": "场景假定此表是该基准的公开统一评测入口，真实调研必须提供可核实的认可依据。",
+          "source_id": "S1",
+          "position": "A.csv 表头、基准与划分列",
+          "selection": "按上述模拟赛道纳入全表，不使用结果筛选对手。",
+          "sota_searches": [
+            "L1"
+          ],
+          "exclusions": [],
+          "metrics": [
+            {
+              "id": "Acc",
+              "definition": "常规子集准确率",
+              "unit": "%",
+              "direction": "higher",
+              "aggregation": "同一版本固定测试集的模拟单次观测"
+            },
+            {
+              "id": "Rob",
+              "definition": "扰动子集准确率",
+              "unit": "%",
+              "direction": "higher",
+              "aggregation": "同一版本固定测试集的模拟单次观测"
+            },
+            {
+              "id": "Recall",
+              "definition": "正类召回率",
+              "unit": "%",
+              "direction": "higher",
+              "aggregation": "同一版本固定测试集的模拟单次观测"
+            },
+            {
+              "id": "Time",
+              "definition": "单样本平均耗时",
+              "unit": "ms",
+              "direction": "lower",
+              "aggregation": "同一版本固定测试集的模拟单次观测"
+            },
+            {
+              "id": "Memory",
+              "definition": "峰值内存",
+              "unit": "MiB",
+              "direction": "lower",
+              "aggregation": "同一版本固定测试集的模拟单次观测"
+            }
+          ],
+          "models": [
+            {
+              "id": "M01",
+              "name": "模拟对手 1",
+              "version": "v1",
+              "source_id": "S1",
+              "position": "A.csv 的 M01 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "86",
+                "Rob": "73",
+                "Recall": "71",
+                "Time": "19",
+                "Memory": "129"
+              }
+            },
+            {
+              "id": "M02",
+              "name": "模拟对手 2",
+              "version": "v1",
+              "source_id": "S1",
+              "position": "A.csv 的 M02 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "77",
+                "Rob": "83",
+                "Recall": "72",
+                "Time": "18",
+                "Memory": "128"
+              }
+            },
+            {
+              "id": "M03",
+              "name": "模拟对手 3",
+              "version": "v1",
+              "source_id": "S1",
+              "position": "A.csv 的 M03 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "78",
+                "Rob": "75",
+                "Recall": "81",
+                "Time": "17",
+                "Memory": "127"
+              }
+            },
+            {
+              "id": "M04",
+              "name": "模拟对手 4",
+              "version": "v1",
+              "source_id": "S1",
+              "position": "A.csv 的 M04 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "79",
+                "Rob": "76",
+                "Recall": "74",
+                "Time": "9",
+                "Memory": "126"
+              }
+            },
+            {
+              "id": "M05",
+              "name": "模拟对手 5",
+              "version": "v1",
+              "source_id": "S1",
+              "position": "A.csv 的 M05 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "80",
+                "Rob": "77",
+                "Recall": "75",
+                "Time": "15",
+                "Memory": "119"
+              }
+            },
+            {
+              "id": "M06",
+              "name": "模拟对手 6",
+              "version": "v1",
+              "source_id": "S1",
+              "position": "A.csv 的 M06 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "86",
+                "Rob": "78",
+                "Recall": "76",
+                "Time": "14",
+                "Memory": "124"
+              }
+            },
+            {
+              "id": "M07",
+              "name": "模拟对手 7",
+              "version": "v1",
+              "source_id": "S1",
+              "position": "A.csv 的 M07 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "82",
+                "Rob": "83",
+                "Recall": "77",
+                "Time": "13",
+                "Memory": "123"
+              }
+            },
+            {
+              "id": "M08",
+              "name": "模拟对手 8",
+              "version": "v1",
+              "source_id": "S1",
+              "position": "A.csv 的 M08 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "84",
+                "Rob": "81",
+                "Recall": "79",
+                "Time": "11",
+                "Memory": "120"
+              }
+            },
+            {
+              "id": "M09",
+              "name": "模拟对手 9",
+              "version": "v1",
+              "source_id": "S1",
+              "position": "A.csv 的 M09 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "83",
+                "Rob": "80",
+                "Recall": "78",
+                "Time": "9",
+                "Memory": "119"
+              }
+            },
+            {
+              "id": "M10",
+              "name": "模拟对手 10",
+              "version": "v1",
+              "source_id": "S1",
+              "position": "A.csv 的 M10 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "86",
+                "Rob": "83",
+                "Recall": "81",
+                "Time": "9",
+                "Memory": "119"
+              }
+            }
+          ]
+        },
+        {
+          "id": "B",
+          "family": "FamilyB",
+          "name": "模拟基准 B",
+          "version": "v1",
+          "split": "test",
+          "protocol": "模拟统一赛道，固定输入、划分、计量单位与评分程序。",
+          "recognition": "场景假定此表是该基准的公开统一评测入口，真实调研必须提供可核实的认可依据。",
+          "source_id": "S2",
+          "position": "B.csv 表头、基准与划分列",
+          "selection": "按上述模拟赛道纳入全表，不使用结果筛选对手。",
+          "sota_searches": [
+            "L2"
+          ],
+          "exclusions": [],
+          "metrics": [
+            {
+              "id": "Acc",
+              "definition": "常规子集准确率",
+              "unit": "%",
+              "direction": "higher",
+              "aggregation": "同一版本固定测试集的模拟单次观测"
+            },
+            {
+              "id": "Rob",
+              "definition": "扰动子集准确率",
+              "unit": "%",
+              "direction": "higher",
+              "aggregation": "同一版本固定测试集的模拟单次观测"
+            },
+            {
+              "id": "Recall",
+              "definition": "正类召回率",
+              "unit": "%",
+              "direction": "higher",
+              "aggregation": "同一版本固定测试集的模拟单次观测"
+            },
+            {
+              "id": "Time",
+              "definition": "单样本平均耗时",
+              "unit": "ms",
+              "direction": "lower",
+              "aggregation": "同一版本固定测试集的模拟单次观测"
+            },
+            {
+              "id": "Memory",
+              "definition": "峰值内存",
+              "unit": "MiB",
+              "direction": "lower",
+              "aggregation": "同一版本固定测试集的模拟单次观测"
+            }
+          ],
+          "models": [
+            {
+              "id": "M01",
+              "name": "模拟对手 1",
+              "version": "v1",
+              "source_id": "S2",
+              "position": "B.csv 的 M01 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "91",
+                "Rob": "75",
+                "Recall": "69",
+                "Time": "17",
+                "Memory": "119"
+              }
+            },
+            {
+              "id": "M02",
+              "name": "模拟对手 2",
+              "version": "v1",
+              "source_id": "S2",
+              "position": "B.csv 的 M02 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "82",
+                "Rob": "85",
+                "Recall": "70",
+                "Time": "16",
+                "Memory": "118"
+              }
+            },
+            {
+              "id": "M03",
+              "name": "模拟对手 3",
+              "version": "v1",
+              "source_id": "S2",
+              "position": "B.csv 的 M03 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "83",
+                "Rob": "77",
+                "Recall": "79",
+                "Time": "15",
+                "Memory": "117"
+              }
+            },
+            {
+              "id": "M04",
+              "name": "模拟对手 4",
+              "version": "v1",
+              "source_id": "S2",
+              "position": "B.csv 的 M04 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "84",
+                "Rob": "78",
+                "Recall": "72",
+                "Time": "7",
+                "Memory": "116"
+              }
+            },
+            {
+              "id": "M05",
+              "name": "模拟对手 5",
+              "version": "v1",
+              "source_id": "S2",
+              "position": "B.csv 的 M05 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "85",
+                "Rob": "79",
+                "Recall": "73",
+                "Time": "13",
+                "Memory": "109"
+              }
+            },
+            {
+              "id": "M06",
+              "name": "模拟对手 6",
+              "version": "v1",
+              "source_id": "S2",
+              "position": "B.csv 的 M06 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "91",
+                "Rob": "80",
+                "Recall": "74",
+                "Time": "12",
+                "Memory": "114"
+              }
+            },
+            {
+              "id": "M07",
+              "name": "模拟对手 7",
+              "version": "v1",
+              "source_id": "S2",
+              "position": "B.csv 的 M07 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "87",
+                "Rob": "85",
+                "Recall": "75",
+                "Time": "11",
+                "Memory": "113"
+              }
+            },
+            {
+              "id": "M08",
+              "name": "模拟对手 8",
+              "version": "v1",
+              "source_id": "S2",
+              "position": "B.csv 的 M08 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "89",
+                "Rob": "83",
+                "Recall": "77",
+                "Time": "9",
+                "Memory": "110"
+              }
+            },
+            {
+              "id": "M09",
+              "name": "模拟对手 9",
+              "version": "v1",
+              "source_id": "S2",
+              "position": "B.csv 的 M09 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "88",
+                "Rob": "82",
+                "Recall": "76",
+                "Time": "7",
+                "Memory": "109"
+              }
+            },
+            {
+              "id": "M10",
+              "name": "模拟对手 10",
+              "version": "v1",
+              "source_id": "S2",
+              "position": "B.csv 的 M10 行",
+              "basis": "同一模拟赛道的入选对照，仅作边界演练。",
+              "scores": {
+                "Acc": "91",
+                "Rob": "85",
+                "Recall": "79",
+                "Time": "7",
+                "Memory": "109"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

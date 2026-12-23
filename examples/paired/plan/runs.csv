@@ -1,0 +1,9 @@
+experiment_id,run_id,method,dataset,split,seed,config,pilot
+E01,R00,B-minus-A,synthetic,ALL,none,inputs/config.json,1
+E02,R01,B-minus-A,synthetic,D01,none,inputs/config.json,1
+E02,R02,B-minus-A,synthetic,D02,none,inputs/config.json,0
+E02,R03,B-minus-A,synthetic,D03,none,inputs/config.json,0
+E02,R04,B-minus-A,synthetic,D04,none,inputs/config.json,0
+E02,R05,B-minus-A,synthetic,D05,none,inputs/config.json,0
+E02,R06,B-minus-A,synthetic,D06,none,inputs/config.json,0
+E02,R07,B-minus-A,synthetic,D07,none,inputs/config.json,0

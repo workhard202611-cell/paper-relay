@@ -1,0 +1,5 @@
+scenario,run_id,Acc,Rob,Recall,Time,Memory
+met,RA,8500,8200,8000,1000,12000
+met,RB,9000,8400,7800,800,11000
+shortfall,RA,8500,8200,8000,1000,12000
+shortfall,RB,9000,8300,7800,800,11000

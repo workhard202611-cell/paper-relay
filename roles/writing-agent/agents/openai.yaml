@@ -1,0 +1,4 @@
+interface:
+  display_name: "PaperRelay 论文写作与润色"
+  short_description: "根据独立审稿放行的证据撰写和润色论文，逐项申请作者许可并交付修改对照"
+  default_prompt: "使用 $writing-agent 核对审稿端发来的写作交接单，提出带有原始依据和限定范围的英文写作建议，获得逐项授权后仅生成获准版本并交回独立审稿。"

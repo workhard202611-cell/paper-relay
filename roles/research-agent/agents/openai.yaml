@@ -1,0 +1,4 @@
+interface:
+  display_name: "PaperRelay 科研调研"
+  short_description: "区分开放性与封闭性问题，核对原作、反例、多基准与 SOTA 对照"
+  default_prompt: "使用 $research-agent 调研我的方向，先区分开放性和封闭性问题。封闭性问题请核实多个公认基准与同赛道 SOTA，保存完整名单、指标和来源并交给计划端。"

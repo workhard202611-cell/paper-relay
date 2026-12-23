@@ -1,0 +1,40 @@
+{
+  "protocol": "1.0",
+  "project": "synthetic-pairs",
+  "scope": "用合成表检验两个方法在固定任务集合上的平均差和排名敏感性。",
+  "constraints": "仅做离线再分析，A 与 B 均为百分制，按任务等权。禁止外推到真实模型。",
+  "sources": [
+    {
+      "id": "S1",
+      "locator": "inputs/observations.csv",
+      "evidence": "人为构造的 7 组、14 对观测，演示交接。",
+      "limitations": "没有独立样本或实际训练记录。"
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "方法 B 的任务均分是否更高？",
+      "counterexample": "有的任务上 B 较低，总体均差可能为负。",
+      "sources": [
+        "S1"
+      ],
+      "question_type": "open",
+      "type_reason": "探索已固定的合成观测中任务分差，全程不提出新模型。",
+      "rule": null,
+      "benchmarks": []
+    },
+    {
+      "id": "Q2",
+      "question": "移除任一完整数据集是否改变首位？",
+      "counterexample": "大量任务排序相同也可能因单组差异较大而变号。",
+      "sources": [
+        "S1"
+      ],
+      "question_type": "open",
+      "type_reason": "描述已有排名的分组敏感性，未主张新模型优越。",
+      "rule": null,
+      "benchmarks": []
+    }
+  ]
+}

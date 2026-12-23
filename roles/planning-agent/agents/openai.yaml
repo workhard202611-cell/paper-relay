@@ -1,0 +1,4 @@
+interface:
+  display_name: "PaperRelay 实验计划"
+  short_description: "把核验过的调研问题转为实验设计、运行清单、证据与独立复核计划"
+  default_prompt: "使用 $planning-agent 接收已核实的调研包，逐项判断开展或暂缓，生成实验计划草案、试交和正式工作表。列出证据缺口与待确认事项，先不启动实验。"
