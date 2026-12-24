@@ -2,6 +2,15 @@
 
 PaperRelay 用同一份实验计划连接调研、计划、实验、审稿、写作五个角色。实验前约定每张图表需要哪些证据，交付后由审稿端从原始记录独立复算。
 
+<picture>
+  <source media="(max-width: 680px)" srcset="docs/assets/paper-relay-workflow-mobile.png">
+  <img src="docs/assets/paper-relay-workflow.png" alt="PaperRelay 从选题到定稿的 15 步。调研和计划分别送审，作者批准后依次试交、复核、正式实验和验收。作者逐项选择写作建议，只落实获准的改动。文字退修回到第 10 步。复审与终检通过后由作者确认定稿。">
+</picture>
+
+[放大流程图](docs/assets/paper-relay-workflow.png) · [手机竖版](docs/assets/paper-relay-workflow-mobile.png) · [五个角色的分工与交付](docs/assets/paper-relay-architecture.png) · [逐步查看交付要求](protocols/v1/orchestrator.md#十五个任务怎么交)
+
+下载仓库后，用浏览器打开 [docs/workflow.html](docs/workflow.html)。点选图中的小兔或作者标记，即可离线查阅本步接收的材料、应交文件及验收条件。点击“谁来执行”查看人工转交方式。
+
 **单机 Orchestrator 决定当前任务和验收条件，Agent Runtime 启动指定角色、收回文件并送审。** 可以全程手工交件，也可以逐个角色绑定本地 Python 程序或 Codex CLI。实验端只执行核准计划中的指定程序。作者保留计划批准、逐项改稿许可和本地终稿确认权。项目不自动投稿。
 
 [执行方选择与人工转交](protocols/v1/dispatch.md) · [论文表述与复审](protocols/v1/prose.md) · [运行器手册](protocols/v1/runtime.md) · [调度器手册](protocols/v1/orchestrator.md) · [交付协议总览](protocols/v1/README.md) · [实验端必交材料](protocols/v1/experiment.md) · [审稿端验收标准](protocols/v1/review.md) · [命令与模板](protocols/v1/operations.md)

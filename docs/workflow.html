@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>PaperRelay · 科研工作流程与交付指南</title>
+  <link rel="stylesheet" href="workflow.css">
+  <script defer src="workflow.js"></script>
+</head>
+<body>
+  <header>
+    <h1>
+      <svg width="29" height="32" viewBox="0 0 32 36" aria-hidden="true">
+        <path d="M15 33 Q18 28 15 16 M16 29 Q5 28 4 21 Q12 20 16 29 M16 27 Q19 19 27 20 Q25 27 16 27" fill="#8dbd69" stroke="#528754" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M16 6 C22 -3 28 6 23 10 C34 11 29 20 22 17 C25 24 15 26 14 18 C9 25 2 18 8 14 C-1 11 5 3 11 8 Q10 0 16 6Z" fill="#ffd679" stroke="#df9f39" stroke-width="1.2"/>
+        <circle cx="16" cy="12" r="5" fill="#df822f"/>
+      </svg>
+      交付指南
+    </h1>
+    <p class="hint">点选图中任一步，查看材料与验收要求</p>
+    <nav aria-label="查阅流程" hidden>
+      <button id="rules" type="button">谁来执行</button>
+      <select id="jump" aria-label="跳转到指定步骤"></select>
+    </nav>
+  </header>
+  <main>
+    <section id="map" aria-label="从选题到定稿的十五步">
+      <picture>
+        <source media="(max-width: 720px)" srcset="assets/paper-relay-workflow-mobile.png">
+        <img src="assets/paper-relay-workflow.png" alt="从选题调研到作者确认的 15 步。审稿覆盖方向、计划、两次实验验收、改后复审和同稿终检。下方列有每步的详细要求。">
+      </picture>
+      <div id="places"></div>
+    </section>
+    <div id="dock">
+      <aside id="details" aria-label="步骤说明">
+        <button class="close" type="button" aria-label="关闭步骤说明" hidden>×</button>
+        <div id="pages" aria-live="polite">
+        <article id="RESEARCH" data-role="research">
+          <p class="meta"><span>01 / 15</span> 调研</p>
+          <h2>选题调研</h2>
+          <dl>
+            <dt>接收材料</dt><dd>研究方向、预期主张、现有资料和可用资源。</dd>
+            <dt>本步交付</dt><dd><code>packet/</code> 和必要的 <code>materials/</code>，列清原作、反例、可行性与未决问题。</dd>
+            <dt>核对要点</dt><dd>先区分开放性与封闭性问题。封闭性问题须覆盖多个公认基准，预先列出各基准的 SOTA 对照和核心指标。</dd>
+          </dl>
+          <p class="note">原作无法核实或基准不可比时，保留缺口，先补调研。</p>
+        </article>
+        <article id="R1" data-role="review">
+          <p class="meta"><span>02 / 15</span> 独立审稿</p>
+          <h2>R1 方向审查</h2>
+          <dl>
+            <dt>接收材料</dt><dd>调研包、来源记录、待查证的主张和反例。</dd>
+            <dt>本步交付</dt><dd><code>decision.json</code> 和独立摘要，逐项记录审稿依据。</dd>
+            <dt>核对要点</dt><dd>独立检查研究问题、来源、创新性、反例、可行性和基准。审查通过后再制订计划。</dd>
+          </dl>
+          <p class="note">方向或依据有缺口时，列出具体问题及复验办法，交调研端补查。</p>
+        </article>
+        <article id="PLAN" data-role="planning">
+          <p class="meta"><span>03 / 15</span> 计划</p>
+          <h2>制订计划</h2>
+          <dl>
+            <dt>接收材料</dt><dd>通过 R1 的调研记录、资源约束、数据权限和候选实现。</dd>
+            <dt>本步交付</dt><dd>候选计划 <code>case/</code>、设计稿 <code>design.json</code> 和登记过的 <code>attachments/</code>。</dd>
+            <dt>核对要点</dt><dd>逐项对齐论文图表、运行 ID、数据划分、种子、设备、原始证据和复算方法。先列试交范围，再列正式余项。</dd>
+          </dl>
+          <p class="note">不能产出约定证据时先改计划。计划变更要更新版本并重新预审。</p>
+        </article>
+        <article id="R2" data-role="review">
+          <p class="meta"><span>04 / 15</span> 独立审稿</p>
+          <h2>R2 计划预审</h2>
+          <dl>
+            <dt>接收材料</dt><dd>本版候选计划、附件、复算工作表和调研依据。</dd>
+            <dt>本步交付</dt><dd><code>decision.json</code> 和独立摘要，记录每个检查项的证据。</dd>
+            <dt>核对要点</dt><dd>核对测试集隔离、随机种子覆盖、设备一致性、预算以及各项结果能否独立复算。</dd>
+          </dl>
+          <p class="note">设计缺口退回计划端。若问题来自研究前提，先回调研。</p>
+        </article>
+        <article id="APPROVE_PLAN" data-role="author">
+          <p class="meta"><span>05 / 15</span> 作者本人</p>
+          <h2>作者批准计划</h2>
+          <dl>
+            <dt>接收材料</dt><dd>通过 R2 的计划版本、预审决定、设备清单和预算。</dd>
+            <dt>本步交付</dt><dd>作者本人的 <code>approval.json</code> 原件及摘要。通过后调度器生成试交执行单和回执。</dd>
+            <dt>核对要点</dt><dd>计划版本、审稿人、预审时间和依据都必须与批准件一致。</dd>
+          </dl>
+          <p class="note">等待本人批准。若改变实验方案，回到计划阶段重新预审。</p>
+        </article>
+        <article id="PILOT" data-role="experiment">
+          <p class="meta"><span>06 / 15</span> 实验</p>
+          <h2>实验试交</h2>
+          <dl>
+            <dt>接收材料</dt><dd>试交 <code>order.zip</code>、包外回执及已登记的代码、数据和附件。</dd>
+            <dt>本步交付</dt><dd><code>delivery.zip</code> 与独立的 <code>sender.json</code>。包内保留运行记录、环境、日志、原始证据、结果表和自检。</dd>
+            <dt>核对要点</dt><dd>只执行本次清单指定的试交，沿用锁定的设备、参数和运行 ID。试交证据须足以让审稿端独立复算。</dd>
+          </dl>
+          <p class="note">缺少指定文件或设备不符时记录阻塞。不得自行改算法、换样本或替换设备。</p>
+        </article>
+        <article id="R3_PILOT" data-role="review">
+          <p class="meta"><span>07 / 15</span> 独立审稿</p>
+          <h2>R3 试交复核</h2>
+          <dl>
+            <dt>接收材料</dt><dd>冻结计划、试交交付包、包外回执和原始记录。</dd>
+            <dt>本步交付</dt><dd>独立的 <code>review/</code>、<code>audit-receipt.json</code> 和报告摘要。复验旧问题时另附 <code>resolutions.json</code>。</dd>
+            <dt>核对要点</dt><dd>从原始记录重建全部试交结果。只有完整 PASS 才产生 <code>pilot-pass.json</code> 和正式执行单。</dd>
+          </dl>
+          <p class="note">未全过时不发正式单。区分传输出错、漏件、报告错误和实验设计问题。</p>
+        </article>
+        <article id="FINAL" data-role="experiment">
+          <p class="meta"><span>08 / 15</span> 实验</p>
+          <h2>正式实验</h2>
+          <dl>
+            <dt>接收材料</dt><dd>正式执行单、原试交 ZIP、试交通过记录和 <code>to-run.csv</code>。</dd>
+            <dt>本步交付</dt><dd>新的完整 <code>delivery.zip</code> 与包外 <code>sender.json</code>。合并两阶段证据，保留失败与重试记录。</dd>
+            <dt>核对要点</dt><dd>只跑清单内余项。沿用已验收的试交 ID、原始结果和设备要求，每次运行只统计一次。</dd>
+          </dl>
+          <p class="note">需要改动计划时先停下，交计划端修订并重新批准。不能挑更好的结果顶替原记录。</p>
+        </article>
+        <article id="R3_FINAL" data-role="review">
+          <p class="meta"><span>09 / 15</span> 独立审稿</p>
+          <h2>R3 正式验收</h2>
+          <dl>
+            <dt>接收材料</dt><dd>正式完整包、冻结计划、两批记录和独立回执。</dd>
+            <dt>本步交付</dt><dd><code>review/</code>、<code>audit-receipt.json</code> 及独立摘要。复验旧问题时另附 <code>resolutions.json</code>。只将可写目标纳入 <code>writing.json</code>。</dd>
+            <dt>核对要点</dt><dd>全量复算。封闭性问题的每个基准都要胜过至少 80% 的入选对手，对每个计胜对手须严格赢下至少 80% 的核心指标。两层均向上取整。</dd>
+          </dl>
+          <p class="note">若仅部分通过，只放行依赖全部通过的独立目标。没有可写目标就暂缓写作，保留全部结果。</p>
+        </article>
+        <article id="PROPOSE" data-role="writing">
+          <p class="meta"><span>10 / 15</span> 写作润色</p>
+          <h2>写作提案</h2>
+          <dl>
+            <dt>接收材料</dt><dd>经核验的 <code>writing.json</code> 及独立摘要，另加原稿或指定的新稿格式。</dd>
+            <dt>本步交付</dt><dd><code>edits.json</code>。每条建议关联目标、证据单元与拟改内容，再形成授权表。若任务另附原稿，原样交回对应的 <code>original.md</code>、<code>original.txt</code> 或 <code>original.tex</code>。</dd>
+            <dt>核对要点</dt><dd>只提出可核查的改动。贡献要写清，实际限制和负结果要保留。返修沿用上一轮核实的净稿。</dd>
+          </dl>
+          <p class="note">若论断找不到依据，交审稿端核实，不能用措辞绕过缺失证据。</p>
+        </article>
+        <article id="APPROVE_EDITS" data-role="author">
+          <p class="meta"><span>11 / 15</span> 作者本人</p>
+          <h2>作者逐项授权</h2>
+          <dl>
+            <dt>接收材料</dt><dd>本轮逐项建议、证据对应关系、原文及拟修改内容。</dd>
+            <dt>本步交付</dt><dd>作者逐项许可原件及摘要。每项记录批准、拒绝、暂缓或未回答。</dd>
+            <dt>核对要点</dt><dd>只批准明确选择的改动。未经许可的段落保持原样。</dd>
+          </dl>
+          <p class="note">没有任何获准项时保留原稿并暂缓，不能把沉默当作同意。</p>
+        </article>
+        <article id="WRITE" data-role="writing">
+          <p class="meta"><span>12 / 15</span> 写作润色</p>
+          <h2>写作润色</h2>
+          <dl>
+            <dt>接收材料</dt><dd>原稿、可写证据、本轮建议和作者逐项许可。</dd>
+            <dt>本步交付</dt><dd><code>submitted/</code> 仅含净稿、<code>changes.diff</code>、<code>highlight.html</code> 和 <code>proof.json</code>。</dd>
+            <dt>核对要点</dt><dd>逐项落实批准内容。直接报告发现并保留适用范围，避免预答假想质疑、反复免责和夸大贡献。</dd>
+          </dl>
+          <p class="note">新增改动先重新提案并取得许可。写作完成后必须交独立审稿。</p>
+        </article>
+        <article id="R4" data-role="review">
+          <p class="meta"><span>13 / 15</span> 独立审稿</p>
+          <h2>R4 改后复审</h2>
+          <dl>
+            <dt>接收材料</dt><dd>同轮原始证据、作者许可、净稿、修改差异、可视对照和证明文件。</dd>
+            <dt>本步交付</dt><dd>本轮 <code>assessment.json</code> 和独立摘要。逐项记录判断、问题归属及复验方法。</dd>
+            <dt>核对要点</dt><dd>重建获准改动，核对交付文件，审查贡献、方法、证据、引用、图表、局限、可读性与防御性写作。</dd>
+          </dl>
+          <p class="note">文字问题由作者退回<a href="#PROPOSE">第 10 步重新提案</a>。证据、计划或研究前提有误时，按问题来源退回。</p>
+        </article>
+        <article id="R5" data-role="review">
+          <p class="meta"><span>14 / 15</span> 独立审稿</p>
+          <h2>R5 同稿终检</h2>
+          <dl>
+            <dt>接收材料</dt><dd>已通过的 R4 决定原件、同一版本的净稿、实际渲染结果和附件。</dd>
+            <dt>本步交付</dt><dd>本轮 <code>assessment.json</code> 和独立摘要，绑定已通过的 R4 及同一份稿件。</dd>
+            <dt>核对要点</dt><dd>核对正文和附件的一致性、图表、引用、排版、匿名、声明及适用的投稿要求。</dd>
+          </dl>
+          <p class="note">若有文字退修，作者可退回<a href="#PROPOSE">第 10 步重新提案</a>。换稿后须重走复审。证据问题按来源处理。</p>
+        </article>
+        <article id="CONFIRM" data-role="author">
+          <p class="meta"><span>15 / 15</span> 作者本人</p>
+          <h2>作者确认定稿</h2>
+          <dl>
+            <dt>接收材料</dt><dd>R5 决定、对应净稿，以及最终准许写入和排除的范围。</dd>
+            <dt>本步交付</dt><dd>作者本人签发的本任务 <code>CONFIRMED</code> 记录与原件摘要。</dd>
+            <dt>核对要点</dt><dd>核对版本一致后，项目记录本地定稿并停止派单。对外发送权限仍为关闭。</dd>
+          </dl>
+          <p class="note">需要再改时，作者在确认前按允许的退回选项处理。确认本地版本不会触发投稿。</p>
+        </article>
+        </div>
+        <div class="pager" hidden>
+          <button id="previous" type="button">← 上一步</button>
+          <code id="tag"></code>
+          <button id="next" type="button">下一步 →</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer>仅供查阅。查看步骤不会派单、审批或发送文件。实际退回范围以 <code>flow status</code> 的 <code>return_options</code> 为准。</footer>
+  <dialog id="sheet" aria-label="步骤说明"></dialog>
+  <dialog id="dispatch" aria-labelledby="rules-title">
+    <button class="close" aria-label="关闭派单说明" type="button">×</button>
+    <h2 id="rules-title">本次任务由谁执行？</h2>
+    <p>Codex 负责调度。每次派单前，科研负责人先核对本单目标、材料、接收人和资源，再明确选择执行方。补件、返修、复审也要重新选择。</p>
+    <dl>
+      <dt>Codex</dt><dd>列为首选。等负责人明确答复后才处理本次角色任务。</dd>
+      <dt>其他产品</dt><dd>Codex 准备任务包、独立摘要和 <code>SEND.md</code>。负责人核查范围，亲自转发，再带回回件目录和单独提供的 <code>response_sha256</code>。Codex 核收后按原协议验收。</dd>
+      <dt>本地程序或人工</dt><dd>由指定程序或人员只完成当前任务。写作与复审保持独立。</dd>
+    </dl>
+    <p class="note">可以暂不派发。计划批准、逐项改稿授权和本地定稿确认始终由作者本人处理。</p>
+  </dialog>
+</body>
+</html>
