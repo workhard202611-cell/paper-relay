@@ -2,6 +2,8 @@
 
 [角色指令](SKILL.md) · [交接协议](../../protocols/v1/writing.md) · [命令与示例](references/operations.md) · [写作与图表](references/manuscript.md) · [设计参考](references/open-source.md)
 
+[同刊逐句精读与验收](../../protocols/v1/exemplars.md)　写作端先清点至少三篇同刊可比全文，逐句记录作用与目的，再从公式、图表与首引提炼有证据的写作建议。
+
 写作端从独立审稿人取得已核准的证据范围，为作者准备英文初稿或对照建议。审稿人可退回越界表述。作者决定每条建议是否落稿。
 
 | 步骤 | 写作端交付 | 下一位负责人 |

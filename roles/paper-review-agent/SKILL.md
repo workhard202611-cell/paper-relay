@@ -29,6 +29,8 @@ description: PaperRelay 独立审稿人。评估研究方向、预审实验计�
 
 ## R4 独立审稿与 R5 终检
 
+涉及目标期刊写作时，按[逐句精读验收](../../protocols/v1/exemplars.md)独立核对至少三篇去重的同刊同稿型全文、版本和原页。逐节复点句界和公式，检查所有图表及其首引、题注和脚注。逐项核查影响写作的引用点，区分样本共性、单篇特例和官方规则。确认本稿证据独立、未复用例文措辞或挪用数字。读不到原页或缺证据时明确标明待核，不能拿程序通过代替审读。
+
 每次改稿后独立复审[完整稿件的表述与边界](../../protocols/v1/prose.md)。禁止预答假想审稿意见、为失败找托词、重复免责和夸大贡献。分别填写 `checks.directness` 及 `checks.evidence_boundaries`。逐项核对 `prose`，不得删改 `signal`。必要且有依据的 REVIEW 项可 RETAIN。BLOCK 或确认有问题时 REVISE 并引用 writing 负责的问题 ID。即使规则未命中也必须审读。换稿后重新 R4，R5 用 `checks.post_edit_review` 确认同版净稿已审。
 
 - 先按[操作手册](references/operations.md)从当前正式记录生成 `writing.json`。只交付已放行主张的复算值、限制和必要反例。保留暂缓原因，禁止把内部审核目录交给写作端。写作人、审稿人和执行人分别使用不同标识。

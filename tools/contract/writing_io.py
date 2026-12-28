@@ -3,12 +3,14 @@ import tempfile
 from pathlib import Path
 
 from .common import control, file_hash, require, sha
-from . import prose
+from . import exemplars, prose
 from .revisions import render
 from .writing_contract import read_packet, source_args
 
 
 def execute(args):
+    if args.action == "exemplars":
+        return exemplars.run(args)
     if args.action == "lint":
         return prose.screen(args.source)
     packet = read_packet(args.packet, args.sha256, args.writer)
@@ -39,6 +41,11 @@ def execute(args):
 def add_parser(commands):
     parser = commands.add_parser("writing", help="check a release, propose passages or prepare an authorized copy")
     actions = parser.add_subparsers(dest="action", required=True)
+    examples = actions.add_parser("exemplars", help="check a private sentence, equation and visual inventory")
+    examples.add_argument("inventory", type=Path, help="first-pass source and section counts")
+    examples.add_argument("study", type=Path, help="close reading bound to this inventory")
+    examples.add_argument("--pdf-dir", type=Path, help="check local PDFs named <paper-id>.pdf against their hashes")
+    examples.add_argument("--report", type=Path, help="write a new private Markdown report")
     lint = actions.add_parser("lint", help="screen a manuscript for defensive prose, without editing it")
     lint.add_argument("source", type=Path)
     for name, label in (("check", "validate a writing handoff without creating a draft"),

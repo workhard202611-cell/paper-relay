@@ -25,6 +25,19 @@ PaperRelay 用同一份实验计划连接调研、计划、实验、审稿、写
 
 写作建议须避免预答假想审稿意见、重复免责和无依据的自我贬低。保留必要限制和负结果。改后净稿必须由 R4 独立复审并由 R5 核对同一版本。可用 `python3 -B tools/relay.py writing lint 文件路径` 只读筛查中英文正文。
 
+## 精读目标期刊，逐句改进论文
+
+[可复制的逐句精读提示词与验收标准](protocols/v1/exemplars.md) · [三篇合成范例](examples/exemplars_demo.py)
+
+目标期刊和稿型确定后，写作端选 **至少三篇可比全文**，按原节、段、句分析每句话的作用和目的。公式记录变量与上下文，图表分别分析本体、题注、表下注和正文首引。跨篇对照后，用本稿自己的证据提出建议。审稿端独立核对取样、漏项、原页与写作边界。
+
+```sh
+python3 -B examples/exemplars_demo.py workspace/reading-demo
+python3 -B tools/relay.py writing exemplars workspace/reading-demo/inventory.json workspace/reading-demo/study.json
+```
+
+打开 `workspace/reading-demo/reading.md` 查看合成示范。真实笔记和 PDF 留在私有目录。已绑定运行器在升级角色或协议后按[运行器手册](protocols/v1/runtime.md)复核并新建配置。
+
 ## 从文献推算实验量，训练前看完整结果表
 
 在新课题中加 `--study-profile` 启用[整篇结果预览](protocols/v1/experiment-preview.md)。调研端逐篇列对手、指标、涨幅和原表图。计划端按研究问题取并集，逐项标出沿用、调整、新增或缺口。主控在对话里先报总量，再展示覆盖矩阵、预算和正文、附录的每张结果表，未测位置统一写“待测”。只做方案可停在这里。

@@ -198,3 +198,7 @@ python3 -B -m unittest discover -s tests -v
 ```
 
 测试只修改临时合成副本，覆盖错误分母、遗漏附件、错误设备、重试、变更试交、非有限值、缺失结果、回执过期、局部阻塞、错误放行和包内文件变化等情况。
+
+## 期刊逐句精读
+
+运行 `python3 -B examples/exemplars_demo.py workspace/reading-demo` 后查看 `reading.md`。源清单与标注分开保存。合成例 A 演示公式，B 演示表与脚注，C 演示曲线与图注。试着在一份临时副本中删除图或修改正文首引，再运行 [writing exemplars](../protocols/v1/exemplars.md) 检查。真实全文不能作为公开测试材料。

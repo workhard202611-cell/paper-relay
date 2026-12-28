@@ -2,6 +2,8 @@
 
 [技能指令](SKILL.md) · [预审与复算](references/evidence.md) · [接收和补件命令](references/operations.md) · [论文与终检](references/manuscript.md) · [设计参考](references/open-source.md)
 
+[同刊逐句精读与验收](../../protocols/v1/exemplars.md)　审稿端独立查回原页，核对至少三篇同刊原作的句界、图表、题注和迁移条件，防止漏项与过度推断。
+
 **责任**　实验前确认所需证据，交付后独立复核，限制论文表述的范围。不得代签作者决定或批准自己的实验。
 
 ## 五个审查环节
