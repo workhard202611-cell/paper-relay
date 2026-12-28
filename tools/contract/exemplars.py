@@ -15,8 +15,11 @@ EXTRAS = {"sentence": "", "equation": "label symbols context",
           "figure": "label caption caption_style note first_call",
           "table": "label caption caption_style note first_call",
           "algorithm": "label caption caption_style note first_call"}
-NAMES = dict(sentence="句", equation="公式", figure="图", table="表", algorithm="算法")
+NAMES = dict(sentence="语句单元", equation="公式", figure="图", table="表或计数块", algorithm="算法")
 FORMS = dict(original="原文", paraphrase="释义", transcription="转写")
+CONTENTS = dict(sentence="语句", equation="公式", figure="图面", table="表体", algorithm="算法框")
+CAPTIONS = dict(figure="图注", table="表题", algorithm="算法标题")
+NOTES = dict(figure="图下注与说明", table="表下注", algorithm="算法框注释")
 PAPER = ("id journal article_type authors title year doi source edition rights why pages "
          "sha256 exclusions sections")
 
@@ -199,10 +202,10 @@ def render(book, study, totals):
                 marker = f"第 {counts[kind]} 句" if kind == "sentence" else md(u["label"])
                 pages = "、".join(map(str, u["pages"]))
                 out += [f"#### 第 {u['paragraph']} 段 · {marker} · {md(u['id'])} · PDF 第 {pages} 页", "",
-                        FORMS[u["form"]] + "　" + md(u["content"]), ""]
+                        CONTENTS[kind] + "（" + FORMS[u["form"]] + "）　" + md(u["content"]), ""]
                 for label, k in (("变量与单位", "symbols"), ("适用条件与上下文", "context"),
-                                 ("图注或表题", "caption"), ("写法", "caption_style"),
-                                 ("注释", "note"), ("正文首引", "first_call"), ("作用", "role"), ("目的", "purpose")):
+                                 (CAPTIONS.get(kind), "caption"), ("题注写法", "caption_style"),
+                                 (NOTES.get(kind), "note"), ("正文首引", "first_call"), ("作用", "role"), ("目的", "purpose")):
                     if k in u:
                         out += [label + "　" + md(u[k]), ""]
     return "\n".join(out)

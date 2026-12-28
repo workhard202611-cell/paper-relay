@@ -49,6 +49,14 @@ class ExemplarTests(unittest.TestCase):
         self.s.pop()
         self.assertIn("three", self.check()["error"])
 
+    def test_report_identifies_caption_and_footnote_separately(self):
+        self.check("--report", self.report, code=0)
+        raw = self.report.read_text(encoding="utf8")
+        for label in ("语句（原文）", "公式（转写）", "表体（转写）", "图面（转写）", "图注　",
+                      "表题　", "题注写法　", "表下注　", "正文首引　", "语句单元 3"):
+            self.assertIn(label, raw)
+        self.assertNotIn("图注或表题", raw)
+
     def test_venue_version_and_duplicates(self):
         for k, value in (("doi", self.p[0]["doi"].upper()), ("sha256", self.p[0]["sha256"]),
                          ("title", self.p[0]["title"].upper()), ("journal", "Another venue"),
