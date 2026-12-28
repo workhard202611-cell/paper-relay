@@ -3,6 +3,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from . import forecast_windows, preview_report
 from .benchmarks import required_count
 from .common import (
     control, digest, exact, fields, file_hash, ident, listing, parse_json, require, rows, safe, sha, text,
@@ -13,6 +14,7 @@ from .forms import forms, save, spreadsheet
 from .orders import dispatch
 from .plan import CELL, KIND_FILES, RUN, Plan
 from .research_io import md, shortlist, verified_packet
+from .survey import presets
 
 
 def accepted(args):
@@ -76,6 +78,11 @@ def review_notes(study, choices, design_hash, plan=None):
         lines += [f"修订 {plan.revision} · 试交 {len(plan.stage_runs('pilot'))} 次 · "
                   f"正式共 {len(plan.runs)} 次，已含试交 · 正式待核结果 {len(plan.cells['final'])} 项",
                   "", "**计划摘要**　" + plan.sha, ""]
+        if plan.preview_sha256:
+            lines += ["[全篇结果预览](worksheets/final/result-preview.md) · "
+                      "[覆盖矩阵](worksheets/final/coverage.csv) · [逐格映射](worksheets/final/result-map.csv)",
+                      "", "**预览摘要**　" + plan.preview_sha256, "",
+                      "主控须逐张展示完整预览。作者决定中保留本版摘要及实际展示记录，链接不能代替展示。", ""]
     else:
         lines += ["所有已接收问题均暂缓，本轮不生成运行计划。", ""]
     for qid, decision in choices.items():
@@ -112,6 +119,11 @@ def review_notes(study, choices, design_hash, plan=None):
                       "**设备**　" + md(spec["device"]["policy"])]
             if spec["device"]["policy"] == "exact":
                 lines[-1] += " · " + md(spec["device"]["host_id"]) + " · " + md(spec["device"]["device_id"])
+            if plan.windows:
+                for (exp_id, dataset, split), win in plan.windows.items():
+                    if exp_id == eid:
+                        lines += ["", f"**时间窗**　{md(dataset)} · {md(split)} · {win['count']} 个起报窗口，"
+                                  f"每步 {win['step']} 秒，历史 {win['history']} 步，预测 {win['horizon']} 步。"]
             if eid in plan.partitions:
                 check = plan.partitions[eid]
                 lines += ["", "**固定划分核对**　" + md(check["path"]), ""]
@@ -159,13 +171,21 @@ def review_notes(study, choices, design_hash, plan=None):
     return "\n".join(lines)
 
 
-def assemble(args, folder, study, raw, receipt, brief, existing=None):
+def assemble(args, folder, study, raw, receipt, brief, existing=None, *, preview_only=False):
     design_raw = control(args.design)
     design = parse_json(design_raw, "design.json")
     choices = disposition(study, raw, design)
     held = [q for q, d in choices.items() if d["decision"] == "defer"]
     result = dict(project=raw["project"], design_sha256=sha(design_raw), deferred=held,
                   research_held=study.held, approved=False)
+    preview_files = {}
+    if study.survey or preview_only:
+        preview_files, summary = preview_report.render(study, design, choices)
+        result.update(summary)
+    if preview_only:
+        for name, data in preview_files.items():
+            (folder / name).write_bytes(data)
+        return dict(result, gate="PREVIEW_DRAFT")
     plan = None
     if len(held) == len(choices):
         require(existing is None, "all questions deferred: no plan to verify")
@@ -175,6 +195,8 @@ def assemble(args, folder, study, raw, receipt, brief, existing=None):
         require(previous is None or previous.project == raw["project"], "previous plan project mismatch")
         obj, runs, cells = expand(study, design, choices, previous)
         obj["design_sha256"] = result["design_sha256"]
+        if preview_files:
+            obj["preview_sha256"] = result["preview_sha256"]
         dest = folder / "plan"
         dest.mkdir()
         (dest / "brief.json").write_bytes(brief)
@@ -196,6 +218,11 @@ def assemble(args, folder, study, raw, receipt, brief, existing=None):
             forms(plan, stage, folder / "worksheets" / stage)
         result.update(plan.summary(), gate="PLAN_DRAFT", pilot_cells=len(plan.cells["pilot"]),
                       final_cells=len(plan.cells["final"]))
+    if preview_files:
+        target = folder / "worksheets/final"
+        target.mkdir(parents=True, exist_ok=True)
+        for name, data in preview_files.items():
+            (target / name).write_bytes(data)
     (folder / "plan-review.md").write_bytes(review_notes(study, choices, sha(design_raw), plan).encode("utf-8"))
     return result
 
@@ -239,7 +266,9 @@ def add_parser(commands):
     order.add_argument("dest", type=Path)
     order.add_argument("--attachments", type=Path)
     order.add_argument("--pilot-zip", type=Path, help="the approved original pilot ZIP, final only")
-    for name, description in (("init", "start a design"), ("build", "expand a reviewed design"),
+    for name, description in (("init", "start a design"),
+                              ("preview", "render all result tables, coverage and budgets without issuing a plan"),
+                              ("build", "expand a reviewed design"),
                               ("verify", "rebuild and check a generated pre-review case")):
         sub = actions.add_parser(name, help=description)
         sub.add_argument("intake", type=Path, help="case created by research verify --case")
@@ -251,7 +280,8 @@ def add_parser(commands):
             sub.add_argument("design", type=Path)
             if name == "build":
                 sub.add_argument("--inputs", type=Path, help="root of the explicitly listed inputs")
-            sub.add_argument("--previous", type=Path, help="previous case to supersede")
+            if name != "preview":
+                sub.add_argument("--previous", type=Path, help="previous case to supersede")
         if name == "verify":
             sub.add_argument("case", type=Path, help="case produced by planning build")
             sub.add_argument("--sha256", required=True, help="independently received plan digest")
@@ -282,10 +312,15 @@ def execute(args):
         if args.action == "init":
             draft = starter(study, raw["intake_ref"], args.kind, args.device_policy)
             save(folder / "design.json", draft)
+            if study.survey and study.survey["profile"] != "empirical":
+                guide = presets()
+                guide["direction"] = guide.pop("directions")[study.survey["profile"]]
+                save(folder / "forecast-guide.json", guide)
+                spreadsheet(folder / "windows.template.csv", forecast_windows.COLUMNS, [])
             (folder / "shortlist.md").write_bytes(shortlist(study))
             result = dict(gate="DRAFT_ONLY", project=raw["project"], ready=study.ready, held=study.held)
         else:
-            result = assemble(args, folder, study, raw, receipt, brief)
+            result = assemble(args, folder, study, raw, receipt, brief, preview_only=args.action == "preview")
         require(not dest.exists() and not dest.is_symlink(), "destination appeared during planning")
         folder.rename(dest)
     return result

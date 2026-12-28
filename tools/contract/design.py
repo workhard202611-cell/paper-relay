@@ -1,5 +1,6 @@
 """Expand an explicit planning design into the existing v1 plan, run and cell records."""
 from .benchmarks import METRIC
+from .forecast_windows import PREDICTION, PREDICTION_KEY
 from .common import VERSION, count, exact, fields, ident, index, require, rows, text, unique_ids
 from .plan import BASE_FILES, KIND_FILES, PARTITION, PARTITION_KEY, info
 
@@ -27,7 +28,7 @@ TEMPLATES = {
 }
 
 
-def evidence_template(kind, policy):
+def evidence_template(kind, policy, *, forecasting=False):
     if not kind:
         return []
     required = BASE_FILES | KIND_FILES[kind]
@@ -36,6 +37,9 @@ def evidence_template(kind, policy):
     files = []
     for item in sorted(required):
         path, description, columns, key = TEMPLATES[item]
+        if forecasting and item == "predictions":
+            description = "逐序列、起报时间和提前步的原单位真值与预测"
+            key, columns = PREDICTION_KEY, PREDICTION
         files.append(dict(path=path, kind=item, description=description,
                           columns=columns.split(), key=key.split()))
     return files
@@ -64,20 +68,25 @@ def starter(study, intake_ref, kind="", policy=""):
             device.update(host_id="", device_id="", env_sha256="")
         exp = dict(id=f"E{n}", kind=kind, device=device, design="", data_policy="",
                    selection=dict(mode="", split=None, rule=""), seed_policy="", pairing="",
-                   analysis="", acceptance="", files=evidence_template(kind, policy),
+                   analysis="", acceptance="", files=evidence_template(kind, policy, forecasting=bool(
+                       study.survey and study.survey["profile"] != "empirical")),
                    evidence_checks=[dict(item=q["minimum_evidence"], paths=[], verify="")],
                    target=dict(id=f"T{n}", location="", claim=""), groups=groups)
         questions.append(dict(question_id=q["id"], decision="", reason="",
                               candidate="" if closed else None, experiments=[exp]))
     metric_defs = list(metrics.values()) or [dict.fromkeys(METRIC.split(), "")]
-    return dict(protocol=VERSION, project=study.data["project"], intake_ref=intake_ref, changes="",
-                inputs=[dict(path="", purpose="")],
-                metrics=[dict(m, na_codes=[], atol="", rtol="") for m in metric_defs],
-                questions=questions)
+    result = dict(protocol=VERSION, project=study.data["project"], intake_ref=intake_ref, changes="",
+                  inputs=[dict(path="", purpose="")],
+                  metrics=[dict(m, na_codes=[], atol="", rtol="") for m in metric_defs],
+                  questions=questions)
+    if study.survey:
+        from .preview import draft
+        result["preview"] = draft(study)
+    return result
 
 
 def disposition(research, receipt, design):
-    fields(design, DESIGN, "design")
+    fields(design, DESIGN + (" preview" if research.survey else ""), "design")
     require(design["project"] == research.data["project"] and design["protocol"] == VERSION
             and design["intake_ref"] == receipt["intake_ref"], "design does not match research intake")
     choices = index(rows(design["questions"], "design questions"), "question_id", "design questions")

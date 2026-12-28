@@ -34,6 +34,11 @@ def research(step, args):
     copy_tree(args.input, packet)
     study, _ = research_io.verified_packet(packet, args.sha256, args.materials)
     require(study.data["project"] == state["project"], "research for another project")
+    if state.get("study_profile"):
+        require(study.survey and study.survey["profile"] == state["study_profile"],
+                "research must retain the selected study profile")
+    elif study.survey:
+        state["study_profile"] = study.survey["profile"]
     previous = prior(step, "RESEARCH", "packet/record.json")
     if previous:
         require(study.data["previous_record_sha256"] == file_hash(previous)
@@ -93,9 +98,11 @@ def early_review(step, args):
 
 def approval_draft(step):
     r2 = read_json(step.at("R2", "decision.json"))
+    plan = Plan(step.at("PLAN", "case"))
     return dict(protocol=VERSION, plan_sha256=r2["source_sha256"], reviewer=r2["reviewer"],
                 review_ref=r2["review_ref"], reviewed_at=r2["reviewed_at"],
-                author=step.state["people"]["author"], author_ref="", approved_at="", decision="DRAFT")
+                author=step.state["people"]["author"], author_ref="", approved_at="", decision="DRAFT",
+                **plan.preview_fields())
 
 
 def dispatch(step, stage):

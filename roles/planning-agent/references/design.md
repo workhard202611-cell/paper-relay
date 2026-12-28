@@ -50,6 +50,7 @@ python3 -B tools/relay.py planning init "$INTAKE" "$PACKET" "$DRAFT" \
 | `questions` | 每个已接收问题恰好一次。保留 `question_id`，填写 `decision` 与 `reason`。`plan` 表示拟开展，`defer` 表示暂缓，需说明具体限制和解除条件。暂缓问题的 `experiments` 可置为空数组，从全局指标中删去只供暂缓问题使用的定义 |
 | `candidate` | 开放性用 `null`。封闭性填写唯一候选模型 ID，`@candidate` 随后会展开为这个 ID。不得用同一名称指代各基准上事后选出的不同模型 |
 | `experiments` | 拟开展问题下至少一个实验。每个实验绑定一个目标。多个实验共同决定一个目标等复杂情况可直接按 v1 编写 `plan/` |
+| `preview`（调研含 `survey` 时） | 顶层字段，详见[整篇预览与估算](../../../protocols/v1/experiment-preview.md)。可先 `planning preview` 做方案，正式预审包另有全篇表图、覆盖矩阵、逐格映射。时序任务另见[窗口与选型规则](../../../protocols/v1/forecasting.md) |
 
 ### 每项实验怎样验收
 

@@ -48,7 +48,7 @@ def forms(plan, stage, dest, *, order=None):
     if order is None and stage == "pilot":
         save(dest / "approval.draft.json", dict(
             protocol=VERSION, plan_sha256=plan.sha, reviewer="", review_ref="", reviewed_at="",
-            author="", author_ref="", approved_at="", decision="DRAFT"))
+            author="", author_ref="", approved_at="", decision="DRAFT", **plan.preview_fields()))
     metadata = dict(
         protocol=VERSION, stage=stage, delivery_id="", executor="", input_ref="", created_at="",
         plan_sha256=plan.sha, approval_sha256="", pilot_pass_sha256=None if stage == "pilot" else "",

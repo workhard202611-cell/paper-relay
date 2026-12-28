@@ -42,6 +42,17 @@ TASKS = {
 }
 
 
+PROFILE_TASKS = {
+    "RESEARCH": "用 research init --study-profile {profile}，逐篇列对照、涨幅、实验和表图，按问题与对照取并集。",
+    "R1": "对照 experiment-survey.md 和原作，核对独立检验、正文、附录、图和仅靠文字报告的结果。",
+    "PLAN": "逐项安排或说明缺口。按整篇论文预览全部结果表和图，区分本轮运行、复用、在跑与后续估算。",
+    "R2": "逐行核对 worksheets/final/result-preview.md、覆盖矩阵与计划，复查共享训练、缺口和测试隔离。",
+    "APPROVE_PLAN": "主控先在对话中展示总量、覆盖矩阵、预算和 result-preview.md 的全部表格。"
+                    "仅提供链接不算展示。记录实际展示依据 preview_ref，作者核对同版摘要后再决定。",
+    "R3_FINAL": "按 result-preview.md 逐项核对实测、失败和缺项，保留全部计划对照和退步。",
+}
+
+
 def build(step, task_id):
     state = step.state
     stage, mode = state["stage"], state["mode"]
@@ -166,11 +177,17 @@ def build(step, task_id):
     if excluded:
         instructions += " 受阻实验仍未解决，排除在本轮允许范围之外。"
     skill = f"roles/{SKILLS[role]}/SKILL.md" if role in SKILLS else None
+    profile = state.get("study_profile")
+    if profile and mode == "ACTIVE":
+        instructions += f" 研究方案 {profile} 见 protocols/v1/experiment-preview.md。"
+        instructions += PROFILE_TASKS.get(stage, "").format(profile=profile)
     task = dict(protocol=VERSION, task_id=task_id, project=state["project"], topic=state["topic"],
                 stage=stage, mode=mode, role=role, actor=actor, skill=skill, instructions=instructions,
                 round_id=writing.round_id(state) if state["round"] else None,
                 reason=state["reason"], issues=issues, excluded=excluded, inputs=inputs, forms=forms, submit_flags=flags,
                 return_options=destinations(state) if role == "author" else [], publication_authorized=False)
+    if profile:
+        task["study_profile"] = profile
     save(step.task / "task.json", task)
     lines = [f"# {md(task['project'])} · {stage} · {mode}", "", "研究主题　" + md(task["topic"]), "",
              f"接收方　{md(actor)} · {role}", "", instructions, ""]

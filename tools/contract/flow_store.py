@@ -169,12 +169,15 @@ def export_task(root, history, pin, dest, *, before_publish=None):
 def receive(folder, actor, task_id, pin):
     """An agent needs only this directory and the independent receipt, never ledger access."""
     from .flow_rules import ROLES, SKILLS
+    from .survey import PROFILES
 
     files = listing(folder)
     require(sha(canonical(inventory(files))) == digest(pin, "packet digest"), "task packet digest mismatch")
     task = read_json(folder / "task.json")
+    extra = " study_profile" if isinstance(task, dict) and "study_profile" in task else ""
     fields(task, "protocol task_id project topic stage mode role actor skill instructions round_id reason "
-                 "issues excluded inputs forms submit_flags return_options publication_authorized", "task")
+                 "issues excluded inputs forms submit_flags return_options publication_authorized" + extra, "task")
+    require(not extra or task["study_profile"] in PROFILES, "invalid study profile")
     require(task["protocol"] == VERSION and task["task_id"] == digest(task_id, "task ID")
             and task["actor"] == actor and task["publication_authorized"] is False,
             "wrong task, role or version")

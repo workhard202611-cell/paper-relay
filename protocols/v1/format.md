@@ -26,6 +26,8 @@ CASE/
 
 ### 1. 调研交接
 
+启用[整篇预览](experiment-preview.md)时，调研记录增加 `survey`，简报根对象增加 `study_profile`，设计表增加 `preview`，计划根对象增加 `preview_sha256`。审批根对象同时增加同一 `preview_sha256` 和非空 `preview_ref`。未启用时不加这些字段。时序方案的两个可选输入 `inputs/paperrelay-windows.csv` 与 `inputs/paperrelay-forecast.json` 按[时序手册](forecasting.md)登记。
+
 [brief.json 样例](../../examples/paired/plan/brief.json)
 
 | 位置 | 完整字段及要求 |

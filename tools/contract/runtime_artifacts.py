@@ -30,11 +30,12 @@ def prepare_context(work, profile, task):
         update = previous.exists()
         research_io.execute(Options(action="init", project=task["project"], record=box / "templates/record.json",
                             previous=previous if update else None, mode="update" if update else "topic",
-                            type="", assess=not update))
+                            type="", assess=not update, study_profile=task.get("study_profile")))
     elif stage == "PLAN":
         planning_io.execute(Options(action="init", intake=src / "intake", packet=src / "packet",
                             materials=src / "materials", dest=box / "templates", kind="", device_policy=""))
-        save(box / "templates/evidence.json", {kind: {policy: evidence_template(kind, policy)
+        forecast = task.get("study_profile") not in (None, "empirical")
+        save(box / "templates/evidence.json", {kind: {policy: evidence_template(kind, policy, forecasting=forecast)
              for policy in ("record", "exact")} for kind in sorted(KIND_FILES)})
     elif stage == "PROPOSE":
         prior = next((k for k in task["inputs"] if k.startswith("original.")), None)

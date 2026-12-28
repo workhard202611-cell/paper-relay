@@ -2,6 +2,7 @@
 import hashlib
 from collections import Counter, defaultdict
 
+from .forecast_windows import Predictions
 from .common import (
     VERSION, canonical, control, count, csv_iter, decimal, digest, exact, fields,
     ident, index, parse_json, require, sha, table, text, timestamp,
@@ -138,6 +139,7 @@ def attempts(archive, plan, stage, gate, created, pilot_digests):
 
 def check_evidence(plan, archive, files, pilot_digests):
     frozen = {}
+    forecasts = Predictions(plan) if plan.windows else None
     for name, (spec, active, eid) in sorted(files.items()):
         single = "{run_id}" in spec["path"]
         if single:
@@ -165,6 +167,8 @@ def check_evidence(plan, archive, files, pilot_digests):
                 if "run_id" in row:
                     rid = row["run_id"]
                     require(rid in active, f"{name}: unexpected run in evidence {rid}")
+                    if forecasts and spec["kind"] == "predictions":
+                        forecasts.add(row)
                     if spec["kind"] == "comparison" and rid in plan.replay:
                         for col, expected in plan.replay[rid].items():
                             require(row[col] == expected, f"{eid}/{rid}: replay {col} mismatch")
@@ -178,6 +182,8 @@ def check_evidence(plan, archive, files, pilot_digests):
                         f"{eid}/{ds}: delivered split members differ from frozen plan")
         if "run_id" in spec["columns"]:
             exact(seen, active, f"{eid}/{name}: successful runs")
+    if forecasts:
+        forecasts.finish()
     return frozen
 
 

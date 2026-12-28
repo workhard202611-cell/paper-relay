@@ -4,6 +4,19 @@
 
 演练只演示交接。选题案例以真实开源项目调研为起点，实验任务均为合成。开放性复算案例使用 14 对人为构造的数字。封闭性案例使用两个模拟基准。所有模拟审批、日志和设备记录都不构成科研结论或真实项目的授权。
 
+## 时序预测与全篇结果预览
+
+```sh
+python3 -B examples/forecast_demo.py workspace/forecast-01
+```
+
+[脚本](forecast_demo.py)使用两份虚构笔记和两个合成窗口，调用真实的 `research export/verify` 和 `planning init/preview/build/verify`，止于未批准的计划。以下数字只用于验算软件。
+
+1. 看 `research/experiment-survey.md`。两份笔记各有两组实验，共同的问题合并为一行。仅见于附表的换站检验保留为缺口，另加一项消融。合计四组，拟覆盖三组。
+2. 看 `preview/result-preview.md`。本轮 35 个基础方法中，11 个按一次、24 个按三次拟合，共 83 次，含两次试交。附表 A1 与逐提前步图 1 共用预测。后续统一比较估算 32 次，消融复用底座与完整模型，另需 3–9 次。总量 118–124 次，运行清单只有本轮的 83 次。
+3. 对照 `preview/coverage.csv`、`preview/result-map.csv` 和 `case/plan/cells.csv`。后续估算的 `cell_id` 为空。完整候选预览与单独生成的预览一致，`case/worksheets/pilot/approval.draft.json` 的展示依据和批准信息仍留空。
+4. 打开 `record.json`、`design/filled.json` 和 `design/inputs/` 查看[预览字段](../protocols/v1/experiment-preview.md)及[时序配置](../protocols/v1/forecasting.md)。真实课题需另行核实模型确定性、公开发表状态和算力，不能沿用演练身份、来源或接收记录。
+
 ## 用本地运行器实际启动角色程序
 
 ```sh

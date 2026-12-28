@@ -4,7 +4,7 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlsplit
 
-from . import benchmarks
+from . import benchmarks, survey
 from .common import (
     VERSION, digest, fields, file_hash, ident, index, require, rows, safe, text,
     sha, unique_ids,
@@ -61,7 +61,7 @@ def blank(project, mode, question_type="", assess=False):
 
 def revision_draft(project, previous, raw):
     """Carry forward provenance, but require a fresh decision for every old question."""
-    fields(previous, RECORD_FIELDS, "previous record")
+    fields(previous, record_fields(previous), "previous record")
     require(previous["protocol"] == VERSION and previous["project"] == ident(project, "project"),
             "previous record is for a different project or protocol")
     n = previous["revision"]
@@ -248,9 +248,13 @@ def evaluate_questions(data, logs, sources):
     return questions, decisions
 
 
+def record_fields(data):
+    return RECORD_FIELDS + (" survey" if isinstance(data, dict) and "survey" in data else "")
+
+
 class Research:
     def __init__(self, data, materials=None):
-        fields(data, RECORD_FIELDS, "record")
+        fields(data, record_fields(data), "record")
         require(data["protocol"] == VERSION, "wrong research protocol")
         ident(data["project"], "project")
         one_of(data["mode"], MODES, "mode")
@@ -268,17 +272,22 @@ class Research:
         self.sources = screening(data, self.logs)
         self.materials = verify_files(self.sources, materials)
         self.questions, self.decisions = evaluate_questions(data, self.logs, self.sources)
+        self.survey = survey.validate(self) if "survey" in data else None
         self.ready = [key for key, item in self.decisions.items() if item["state"] == "READY"]
         self.held = [key for key, item in self.decisions.items() if item["state"] == "HOLD"]
 
     def summary(self):
+        extra = {}
+        if self.survey:
+            extra = dict(study_profile=self.survey["profile"], core_papers=len(self.survey["papers"]),
+                         study_checks=len(self.survey["checks"]))
         return dict(protocol=VERSION, project=self.data["project"], revision=self.data["revision"],
                     gate="RESEARCH_READY" if self.ready else "RESEARCH_HOLD",
                     searches=len(self.logs), screened=len(self.sources),
                     included=sum(s["decision"] == "include" for s in self.sources.values()),
                     local_checks=self.materials, ready=self.ready,
                     question_types={k: q["question_type"] for k, q in self.questions.items()},
-                    held={qid: self.decisions[qid]["reasons"] for qid in self.held})
+                    held={qid: self.decisions[qid]["reasons"] for qid in self.held}, **extra)
 
     def local_sources(self):
         cited = {sid for qid in self.ready for sid in self.decisions[qid]["sources"]}
@@ -296,5 +305,7 @@ class Research:
                    for sid, s in self.sources.items() if sid in cited]
         brief = {k: self.data[k] for k in ("protocol", "project", "scope", "constraints")}
         brief.update(sources=sources, questions=questions)
+        if self.survey:
+            brief["study_profile"] = self.survey["profile"]
         check_brief(brief, self.data["project"])
         return brief

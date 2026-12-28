@@ -6,6 +6,7 @@ from .common import read_json, require
 from .dispatch import view
 from .flow_rules import assignee
 from .flow_store import event_path
+from .preview_report import released
 from .research_io import md
 
 
@@ -60,6 +61,9 @@ def report(root, events, head, dest):
               "- " + link("当前任务", event_path(root, seq) / "task/TASK.md")]
     for key, title, file in (
         ("RESEARCH", "调研报告", "packet/report.md"), ("PLAN", "计划预审说明", "case/plan-review.md"),
+        ("RESEARCH", "逐篇实验对照", "packet/experiment-survey.md"),
+        ("PLAN", "全篇结果表预览与拟合预算", "case/worksheets/final/result-preview.md"),
+        ("PLAN", "实验覆盖矩阵", "case/worksheets/final/coverage.csv"),
         ("APPROVE_PLAN", "计划许可", "case/approval.json"),
         ("R3_PILOT", "试交核查", "report/report.md"), ("R3_FINAL", "正式核查", "report/report.md"),
         ("R3_FINAL", "完整对照", "report/benchmarks.md"), ("PROPOSE", "逐项写作建议", "proposals.md"),
@@ -76,6 +80,11 @@ def report(root, events, head, dest):
         lines.append("- " + link("核对后的稿件副本", location / ("clean" + suffix)))
     if state["ticket"]:
         lines.append("- " + link("原件退回单", event_path(root, state["ticket"]) / "data/report.md"))
+    if state.get("study_profile") and "R3_FINAL" in refs and "PLAN" in refs:
+        approved = event_path(root, refs["R3_FINAL"]) / "data/writing.json"
+        if approved.is_file():
+            sheet = event_path(root, refs["PLAN"]) / "data/case/worksheets/final/result-map.csv"
+            lines += [""] + released(sheet, read_json(approved), review["plan_sha256"])
     for gate, records in list(state["pending"].items()) + [("范围外的受阻项", state["excluded"])]:
         if records:
             lines.extend(["", "## " + gate, ""])

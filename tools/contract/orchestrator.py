@@ -7,7 +7,7 @@ from pathlib import Path
 from . import flow_evidence as evidence
 from . import flow_store as store
 from . import flow_text as writing
-from . import dispatch, forwarding
+from . import dispatch, forwarding, survey
 from .common import ident, read_json, require, text
 from .flow_report import report
 from .flow_rules import ROUTE, assignee, author_action, destinations
@@ -62,6 +62,7 @@ def add_parser(commands):
         if name == "init":
             cmd.add_argument("--project", required=True)
             cmd.add_argument("--topic", required=True)
+            survey.add_option(cmd)
             cmd.add_argument("--lead", help="research lead responsible for dispatch decisions, defaults to author")
             for key in PEOPLE.values():
                 cmd.add_argument("--" + key, default=key, required=key == "author")
@@ -118,6 +119,12 @@ def add_parser(commands):
 def summary(event, pin):
     state, seq = event["state"], event["seq"]
     role, actor = assignee(state)
+    extra = {}
+    if state.get("study_profile"):
+        extra["study_profile"] = state["study_profile"]
+        if "PLAN" in state["refs"]:
+            extra["result_preview"] = (f"events/{state['refs']['PLAN']:06d}/data/case/"
+                                       "worksheets/final/result-preview.md")
     return dict(gate="FLOW_" + state["mode"], project=state["project"], seq=seq, head=pin,
                 stage=state["stage"], mode=state["mode"], role=role, actor=actor,
                 task_id=event["task_id"], task=f"events/{seq:06d}/task/TASK.md",
@@ -125,7 +132,7 @@ def summary(event, pin):
                 return_options=destinations(state), round_id=writing.round_id(state) if state["round"] else None,
                 available=state["usable"], withheld=state["withheld"], excluded_issues=list(state["excluded"]),
                 resupply=bool(state["ticket"]), correction=bool(state["correction"]),
-                last_result=event["result"], publication_authorized=False)
+                last_result=event["result"], publication_authorized=False, **extra)
 
 
 def initialize(args):
@@ -140,6 +147,8 @@ def initialize(args):
     state = dict(project=ident(args.project, "project"), topic=text(args.topic, "topic"), people=people,
                  run_id=uuid.uuid4().hex, lead=lead, stage="RESEARCH", mode="ACTIVE", refs={}, prior={}, pending={},
                  reason="", round=0, ticket=None, correction=None, usable=[], withheld=[], excluded={})
+    if args.study_profile:
+        state["study_profile"] = args.study_profile
     root.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=root.parent, prefix=".init-") as tmp:
         fresh = Path(tmp) / "project"

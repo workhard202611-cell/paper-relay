@@ -52,6 +52,7 @@ python3 -B tools/relay.py research init workspace/r2.json --project study-01 --m
 | `scope, constraints` | 要决定的事项、研究对象、比较边界、语言、时间、预算、设备、许可与数据条件。规划时不可遗漏的限制写入这两项 |
 | `cutoff, selection_rule, stop_reason, blind_spots` | 检索截止日、筛选规则、实际停止理由、尚未覆盖的证据或风险 |
 | `searches, sources, questions` | 检索或本地核查日志、候选来源、研究问题。没有候选或没有可定义的问题时，后两项可为空数组，仍交付检索记录和受阻原因 |
+| `survey`（按需） | `research init --study-profile` 启用[逐篇实验对照与检验并集](../../../protocols/v1/experiment-preview.md)，导出时附 `experiment-survey.md`。旧版没有此字段时保持原格式 |
 
 **每次检索或核查 `searches[]`**
 

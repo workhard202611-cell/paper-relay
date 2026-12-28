@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 from urllib.parse import quote
 
+from . import survey
 from .common import (
     CONTROL_LIMIT, VERSION, control, digest, exact, fields, ident, listing, parse_json, require,
     rows, sha,
@@ -174,6 +175,8 @@ def build(record, materials):
         "evidence.csv": spreadsheet(
             "question_id state source_id relation position observation applicability".split(), links),
     }
+    if r.survey:
+        files["experiment-survey.md"] = survey.report(r)
     if any("appraisal" in q for q in r.questions.values()):
         files["shortlist.md"] = shortlist(r)
     if any(q["question_type"] == "closed" for q in r.questions.values()):
@@ -300,6 +303,7 @@ def add_parser(commands):
             sub.add_argument("record", type=Path, help="path to an editable JSON record")
         if name == "init":
             sub.add_argument("--project", required=True)
+            survey.add_option(sub)
             sub.add_argument("--assess", action="store_true", help="include a topic appraisal form")
             sub.add_argument("--mode", choices=MODES, required=True)
             sub.add_argument("--type", choices=("open", "closed"), default="",
@@ -323,6 +327,11 @@ def execute(args):
             require(not (args.type or args.assess), "reassess individual questions in the update draft")
             raw = control(args.previous)
             obj = revision_draft(args.project, parse_json(raw, "previous record"), raw)
+        profile = getattr(args, "study_profile", None)
+        if profile:
+            require("survey" not in obj or (isinstance(obj["survey"], dict)
+                    and obj["survey"].get("profile") == profile), "previous study profile differs")
+            obj.setdefault("survey", survey.draft(profile))
         args.record.parent.mkdir(parents=True, exist_ok=True)
         with args.record.open("xb") as f:
             f.write(encoded(obj))

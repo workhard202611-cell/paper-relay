@@ -1,8 +1,9 @@
 """Validate the separately held project plan, before any experiment is launched."""
 import hashlib
 
-from . import benchmarks
+from . import benchmarks, forecast, forecast_windows
 from .execution_spec import specification
+from .survey import PROFILES
 from .common import (
     STAGES, VERSION, canonical, control, count, csv_iter, decimal, digest, exact, fields, ident,
     index, inventory, listing, parse_json, read_json, require, rows, safe, sha, table,
@@ -34,7 +35,9 @@ def info(obj, keys, name):
 
 
 def check_brief(brief, project):
-    fields(brief, "protocol project scope constraints sources questions", "brief")
+    extra = " study_profile" if isinstance(brief, dict) and "study_profile" in brief else ""
+    fields(brief, "protocol project scope constraints sources questions" + extra, "brief")
+    require(not extra or brief["study_profile"] in PROFILES, "brief: unknown study profile")
     require(brief["protocol"] == VERSION and brief["project"] == project, "brief: project/version")
     info(brief, "scope constraints", "brief")
     sources = collection(brief, "sources")
@@ -305,6 +308,10 @@ class Plan:
         if isinstance(obj, dict) and "design_sha256" in obj:
             extension += " design_sha256"
             digest(obj["design_sha256"], "design_sha256")
+        self.preview_sha256 = None
+        if isinstance(obj, dict) and "preview_sha256" in obj:
+            extension += " preview_sha256"
+            self.preview_sha256 = digest(obj["preview_sha256"], "preview_sha256")
         fields(obj, "protocol project revision supersedes changes intake_ref inputs deferred "
                     "experiments targets metrics" + extension, "plan")
         self.project = ident(obj["project"], "project")
@@ -326,6 +333,8 @@ class Plan:
         exact(self.files, base | inputs, "plan attachments")
         brief = read_json(self.files["brief.json"])
         qs = check_brief(brief, self.project)
+        self.study_profile = brief.get("study_profile")
+        require(bool(self.study_profile) == bool(self.preview_sha256), "plan: missing or unexpected preview digest")
         check_research_receipt(case, obj, self.inventory, qs)
         self.metrics = check_metrics(obj)
         self.experiments, self.targets = check_experiments(obj, qs)
@@ -334,6 +343,8 @@ class Plan:
         self.partitions = {eid: check_partitions(eid, e["partition_check"], self.runs, self.files)
                            for eid, e in self.experiments.items() if "partition_check" in e}
         self.cells = check_cells(control(self.files["cells.csv"]), self.runs, self.targets, self.metrics)
+        self.forecast = forecast.bind(self)
+        self.windows = forecast_windows.bind(self)
         self.question_types = {q["id"]: q.get("question_type", "unclassified") for q in brief["questions"]}
         self.closed = benchmarks.bind(self, brief, obj)
         for stage in STAGES:
@@ -358,11 +369,22 @@ class Plan:
                     files[name] = (spec, {rid} if rid else active, eid)
         return files
 
+    def preview_fields(self):
+        return dict(preview_sha256=self.preview_sha256, preview_ref="") if self.preview_sha256 else {}
+
     def authorize(self):
         raw = control(self.case / "approval.json")
         a = parse_json(raw, "approval.json")
+        extra = " preview_sha256 preview_ref" if self.preview_sha256 else ""
         fields(a, "protocol plan_sha256 reviewer review_ref reviewed_at author author_ref "
-                  "approved_at decision", "approval")
+                  "approved_at decision" + extra, "approval")
+        if self.preview_sha256:
+            require(a["preview_sha256"] == self.preview_sha256, "approval: stale result preview")
+            text(a["preview_ref"], "approval.preview_ref")
+            # The owner keeps the worksheets. Execution orders carry the signed digest only.
+            sheet = self.case / "worksheets/final/result-preview.md"
+            if sheet.exists() or sheet.is_symlink():
+                require(sha(control(sheet)) == self.preview_sha256, "approval: changed result-preview.md")
         require(a["protocol"] == VERSION and a["plan_sha256"] == self.sha
                 and a["decision"] == "APPROVED", "approval: unapproved or stale plan")
         self.reviewer = ident(a["reviewer"], "reviewer")

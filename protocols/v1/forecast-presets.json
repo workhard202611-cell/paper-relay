@@ -1,0 +1,53 @@
+{
+  "directions": {
+    "wind": {
+      "task": "风电功率",
+      "datasets": ["StateGrid", "SDWPF", "T1", "GEFCom2014", "OPSD_DE"],
+      "history": "24 h",
+      "horizon": "4 h",
+      "metrics": ["MAE", "RMSE", "MSE"],
+      "check": "核对各数据集采样间隔和功率单位。主指标为原单位 MAE，次指标为 RMSE。逐提前步分析与独立训练不同输出长度分开。"
+    },
+    "power": {
+      "task": "变压器与电力负荷",
+      "datasets": ["ETTh", "ETTm", "Electricity"],
+      "history": "96 steps",
+      "horizon": "96 steps",
+      "metrics": [],
+      "check": "逐套核实版本、频率和实际时长。全通道、油温单列和负荷分开评价。按已核协议确定指标。"
+    },
+    "atmos": {
+      "task": "气象与空气质量",
+      "datasets": ["Weather", "AQWan"],
+      "history": "96 h",
+      "horizon": "24 h",
+      "metrics": [],
+      "check": "气温和 PM2.5 分开评价。区分原测试窗、跨年份和换站验证。双指标先定联合选型规则。"
+    },
+    "forecast": {
+      "task": "其他时序预测",
+      "datasets": [],
+      "history": "",
+      "horizon": "",
+      "metrics": [],
+      "check": "依据真实任务填写对象、采样间隔、起报信息、时长、指标和部署限制。"
+    }
+  },
+  "core_papers": [5, 6],
+  "minimum_main_opponents": 10,
+  "strong_replications": [3, 5],
+  "chronological_split_percent": [70, 10, 20],
+  "paired_seeds": ["2026", "42", "3407"],
+  "deterministic_seeds": ["none"],
+  "baselines": {
+    "machine_learning": ["Linear", "Ridge", "LinearSVR", "SVR", "RFFSVR", "GRNN", "DecisionTree", "Bagging", "RandomForest", "GBDT", "XGBoost", "LightGBM"],
+    "statistical": ["Naive", "SeasonalNaive", "Mean", "Drift", "SES", "Holt", "ARIMA"],
+    "recurrent_convolutional": ["RNN", "LSTM", "GRU", "CNN-LSTM", "SegRNN", "SCINet", "MICN", "TimesNet"],
+    "transformer": ["Transformer", "iTransformer", "Crossformer", "Reformer", "TemporalFusionTransformer", "Informer", "Autoformer", "TimeXer"]
+  },
+  "optional_bidirectional": ["BiRNN", "BiLSTM", "BiGRU"],
+  "transformer_shortlist": 3,
+  "design_axes": ["attention", "temporal", "signal", "encoder"],
+  "initial_designs": 6,
+  "repair_rounds_per_root_cause": 2
+}

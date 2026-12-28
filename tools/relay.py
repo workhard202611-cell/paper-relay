@@ -6,7 +6,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from contract import audit_io, effectiveness, experiment_io, orchestrator, planning_io, research_io, runtime, writing_io
+from contract import audit_io, effectiveness, experiment_io, forecast, orchestrator, planning_io, research_io, runtime, writing_io
 from contract.archive import check, pack
 from contract.common import STAGES, require
 from contract.delivery import Delivery
@@ -21,6 +21,7 @@ def arguments(args):
     commands = parser.add_subparsers(dest="command", required=True)
     research_io.add_parser(commands)
     planning_io.add_parser(commands)
+    forecast.add_parser(commands)
     experiment_io.add_parser(commands)
     audit_io.add_parser(commands)
     writing_io.add_parser(commands)
@@ -66,6 +67,8 @@ def execute(args):
         return research_io.execute(args)
     if args.command == "planning":
         return planning_io.execute(args)
+    if args.command == "forecast":
+        return forecast.execute(args)
     if args.command == "experiment":
         return experiment_io.execute(args)
     if args.command == "audit":
@@ -140,7 +143,7 @@ def main(argv=None):
         return 0
     held = (result.get("screen") in ("REVISE", "REVIEW")
             or result.get("gate") in ("RESEARCH_HOLD", "PLANNING_HOLD", "INCOMPLETE_DELIVERY", "EXECUTION_BLOCKED")
-            or result.get("gate") in ("CHECK_REQUIRED", "INTAKE_REJECTED")
+            or result.get("gate") in ("CHECK_REQUIRED", "INTAKE_REJECTED", "FORECAST_INCOMPLETE")
             or bool(result.get("held_targets"))
             or result.get("decision", "PASS") != "PASS"
             or result.get("closed_gate") in ("NOT_MET", "BLOCKED"))
