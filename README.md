@@ -27,16 +27,19 @@ PaperRelay 用同一份实验计划连接调研、计划、实验、审稿、写
 
 ## 精读目标期刊，逐句改进论文
 
-[可复制的逐句精读提示词与验收标准](protocols/v1/exemplars.md) · [三篇合成范例](examples/exemplars_demo.py)
+[精读同刊论文](protocols/v1/exemplars.md) · [全文写作提示词与复核标准](protocols/v1/sentence-alignment.md) · [双语合成范例](examples/alignment_demo.py)
 
-目标期刊和稿型确定后，写作端选 **至少三篇可比全文**，按原节、段、句分析每句话的作用和目的。公式记录变量与上下文，图表分别分析本体、题注、表下注和正文首引。跨篇对照后，用本稿自己的证据提出建议。审稿端独立核对取样、漏项、原页与写作边界。
+目标期刊和稿型确定后，写作端精读 **至少三篇同刊同类全文**，选一篇主范文，保留真实句序。先分析每句话、公式和图表的作用与目的，再用本稿自己的证据逐句写作。从摘要到实质附录，每一项都能查到它和上下文的联系、借鉴或保留的理由，以及支撑它的本稿材料。审稿端独立复核实际净稿。
+
+例如作者要求引言首句交代领域任务，次句说明技术机制。示例中主范文第三句才讲机制，写作端将这一作用提前，并记录为什么可以跳过原来的第二句。
 
 ```sh
 python3 -B examples/exemplars_demo.py workspace/reading-demo
 python3 -B tools/relay.py writing exemplars workspace/reading-demo/inventory.json workspace/reading-demo/study.json
+python3 -B examples/alignment_demo.py workspace/alignment-demo
 ```
 
-打开 `workspace/reading-demo/reading.md` 查看合成示范。真实笔记和 PDF 留在私有目录。已绑定运行器在升级角色或协议后按[运行器手册](protocols/v1/runtime.md)复核并新建配置。
+打开 `workspace/reading-demo/reading.md` 看精读示例。再打开 `workspace/alignment-demo/report/index.html`，搜索 `U0004`，展开范文查看第二句的取舍。`writing align` 还会生成逐句 CSV 和检查记录。真实笔记、稿件和 PDF 留在私有目录。已绑定运行器在升级角色或协议后按[运行器手册](protocols/v1/runtime.md)复核并新建配置。
 
 ## 从文献推算实验量，训练前看完整结果表
 

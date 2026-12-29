@@ -148,6 +148,13 @@ R4 独立复核整篇净稿与修改前后差异，分别填写 directness 和 e
 BLOCK 只能 REVISE 并关联 writing 问题。REVIEW 仅在必要且有依据时 RETAIN。R5 明确复核同稿的 post_edit_review。
 允许给出有依据的不通过决定。材料不足以完成工作时返回 BLOCKED、具体原因、files 为空数组，禁止自动放行。
 """
+    if task["stage"] in ("PROPOSE", "R4"):
+        prompt += ("有定向写作任务时，按 context/protocols/v1/sentence-alignment.md 在已授权材料内逐句核对"
+                   "功能、衔接与本稿证据。无法核对的部分明示缺口，不能外取私有笔记或增交文件。\n")
+        if task["stage"] == "PROPOSE":
+            prompt += "借鉴范文的建议在 reason 写具体定位、取舍与独立依据。\n"
+        else:
+            prompt += "先独立通读实际净稿，再核对句序、调序后的限定和未采用的建议。\n"
     if search:
         prompt += "仅允许用内置网页检索和脱敏的公开检索词核对一手来源。不得提交私有材料或原文。记录检索范围、原始链接和反例。"
     else:

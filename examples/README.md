@@ -202,3 +202,13 @@ python3 -B -m unittest discover -s tests -v
 ## 期刊逐句精读
 
 运行 `python3 -B examples/exemplars_demo.py workspace/reading-demo` 后查看 `reading.md`。源清单与标注分开保存。合成例 A 演示公式，B 演示表与脚注，C 演示曲线与图注。试着在一份临时副本中删除图或修改正文首引，再运行 [writing exemplars](../protocols/v1/exemplars.md) 检查。真实全文不能作为公开测试材料。
+
+## 从三篇精读到双语逐句对照
+
+```sh
+python3 -B examples/alignment_demo.py workspace/alignment-demo
+d=workspace/alignment-demo
+python3 -B tools/relay.py writing align "$d/inventory.json" "$d/study.json" "$d/reading.txt" "$d/mapping.json" --translation "$d/zh.txt"
+```
+
+这个独立演练给合成例 A 补充了三句引言。打开 `workspace/alignment-demo/report/index.html`，搜索 `A-I3`。检查本稿为什么把机制说明放在第二句，再搜索“巡检”，沿研究问题读到结论。对照 `report/alignment.csv` 和 `mapping.draft.json`，可看到所有保留句、独立表述和借鉴位置。在临时副本中试删一条记录或替换译文，按 [writing align 手册](../protocols/v1/sentence-alignment.md)检查失配。演练不访问网络，不生成作者许可或正式交件。

@@ -3,7 +3,7 @@ import tempfile
 from pathlib import Path
 
 from .common import control, file_hash, require, sha
-from . import exemplars, prose
+from . import alignment, exemplars, prose
 from .revisions import render
 from .writing_contract import read_packet, source_args
 
@@ -11,6 +11,8 @@ from .writing_contract import read_packet, source_args
 def execute(args):
     if args.action == "exemplars":
         return exemplars.run(args)
+    if args.action == "align":
+        return alignment.run(args)
     if args.action == "lint":
         return prose.screen(args.source)
     packet = read_packet(args.packet, args.sha256, args.writer)
@@ -46,6 +48,17 @@ def add_parser(commands):
     examples.add_argument("study", type=Path, help="close reading bound to this inventory")
     examples.add_argument("--pdf-dir", type=Path, help="check local PDFs named <paper-id>.pdf against their hashes")
     examples.add_argument("--report", type=Path, help="write a new private Markdown report")
+    align = actions.add_parser("align", help="trace manuscript sentences to journal examples and local evidence")
+    align.add_argument("inventory", type=Path)
+    align.add_argument("study", type=Path)
+    align.add_argument("reading", type=Path, help="UTF-8 reading copy with headings and one unit per line")
+    align.add_argument("mapping", type=Path, help="private alignment JSON")
+    align.add_argument("--translation", type=Path, help="parallel reading copy with corresponding units")
+    align.add_argument("--source", type=Path, help="also pin the original file by hash, without parsing it")
+    align.add_argument("--pdf-dir", type=Path, help="check the source PDFs against the inventory")
+    mode = align.add_mutually_exclusive_group()
+    mode.add_argument("--init", action="store_true", help="create a new unfinished mapping for the writer")
+    mode.add_argument("--report-dir", type=Path, help="create private HTML, CSV and checks in a new directory")
     lint = actions.add_parser("lint", help="screen a manuscript for defensive prose, without editing it")
     lint.add_argument("source", type=Path)
     for name, label in (("check", "validate a writing handoff without creating a draft"),

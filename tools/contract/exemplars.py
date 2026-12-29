@@ -211,19 +211,26 @@ def render(book, study, totals):
     return "\n".join(out)
 
 
-def run(args):
+def read_study(args):
+    """Check the same source bytes for both close reading and manuscript alignment."""
     raw, notes = control(args.inventory), control(args.study)
     book = parse_json(raw, "inventory")
     study = parse_json(notes, "study")
     require(isinstance(study, dict) and study.get("inventory_sha256") == sha(raw),
             "wrong inventory version, recheck the source counts")
     totals = validate(book, study, args.pdf_dir)
+    return book, study, totals, sha(notes)
+
+
+def run(args):
+    book, study, totals, study_hash = read_study(args)
     if args.report:
         require(args.report.suffix.lower() == ".md", "use a new .md file")
         report = render(book, study, totals)
         with args.report.open("x", encoding="utf-8") as handle:
             handle.write(report)
     return dict(gate="EXEMPLAR_RECORDS_CHECKED", mode=book["mode"], paper_counts=totals,
-                inventory_sha256=sha(raw), study_sha256=sha(notes), pdf_hashes_checked=args.pdf_dir is not None,
+                inventory_sha256=study["inventory_sha256"], study_sha256=study_hash,
+                pdf_hashes_checked=args.pdf_dir is not None,
                 source_reading_verified=False, manuscript_authorized=False,
                 next="Compare with the original pages and manuscript evidence. No review or editing approval.")
