@@ -1,5 +1,6 @@
 """Offline test double for one fixed synthetic project. Never use it as a scientific reviewer."""
 import csv
+import hashlib
 import io
 import json
 import sys
@@ -86,6 +87,11 @@ def produce(request):
     if stage.startswith("R3_"):
         return audit(request, src)
     if stage == "PROPOSE":
+        # This fixture uses prewritten English. Exercise the offline handoff without claiming model output.
+        guide = request["final_polish"]
+        rule = guide["rules"]["en"]
+        if not Path(guide["guide"]).is_file() or hashlib.sha256(Path(rule["path"]).read_bytes()).hexdigest() != rule["sha256"]:
+            raise ValueError("missing or changed English polishing rule")
         released = read(src / "writing.json")
         if released["targets"]["T1"]["model"] != "MET" or "M10" not in released["comparison"]["Q1"]:
             raise ValueError("unavailable synthetic writing target")
@@ -98,7 +104,8 @@ def produce(request):
                  "M10 outperformed the model on all five metrics.")
         edit = dict(id="C02" if second else "C01", target_id="T1", location="Discussion" if second else "Results",
                     cell_ids=list(released["targets"]["T1"]["cells"]), before=before, after=after,
-                    reason="合成案例，仅按获准证据陈述结果和适用范围。")
+                    reason=("合成返修，删去答辩口吻，保留只评估了两个模拟基准的限制。" if second else
+                            "合成示例，交代每个基准的比较分母和指标数，保留 M10 在五项上都领先的反例。"))
         return {"edits.json": encoded(dict(edits=[edit]))}
     if stage not in ("R1", "R2", "R4", "R5"):
         raise ValueError("the demo worker cannot make author decisions or run an experiment")

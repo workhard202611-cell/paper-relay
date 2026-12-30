@@ -27,11 +27,13 @@ TASKS = {
               "--input DELIVERY_ZIP --sender SENDER_JSON"),
     "R3_FINAL": ("从原始记录全量复算。逐目标标注可用范围和限制，保留负面结果及全部对照。",
                  "--input REVIEW_DIR --sha256 AUDIT_INDEX_SHA"),
-    "PROPOSE": ("仅依据放行证据提出建议。禁止预先辩解、层层免责和夸大贡献。保留反例与必要限定。返修用上轮净稿。",
+    "PROPOSE": ("仅依据放行证据提出建议。禁止预先辩解、层层免责和夸大贡献。保留反例与必要限定。返修用上轮净稿。"
+                "交件前按写作角色 references/final-polish.md 完成最后一次语言润色。英文用 Humanizer，"
+                "中文用 Humanizer-zh，双语分别处理并核对同一主张。after 填最终拟文，reason 说明实际改动与依据。",
                 "--input EDITS_JSON (--baseline SOURCE | --new md|txt|tex)"),
     "APPROVE_EDITS": ("请作者逐项决定。保持绑定内容不变，填写依据和实际时间。未答、暂缓、拒绝均不落稿。",
                       "--input AUTHORIZATION_JSON --sha256 AUTHORIZATION_SHA"),
-    "WRITE": ("用 writing revise 仅落实本轮许可，返回全部四个文件。不能自行通过审稿。",
+    "WRITE": ("用 writing revise 仅落实本轮许可，返回全部四个文件。只读检查衔接，不再改写或自行通过审稿。",
               "--input SUBMITTED_DIR"),
     "R4": ("独立复审本轮完整净稿和实际差异。核对论证、数据、引文和图表，逐项裁定防御性表述、遗漏的反例与必要限定。",
            "--input ASSESSMENT_JSON --sha256 ASSESSMENT_SHA"),

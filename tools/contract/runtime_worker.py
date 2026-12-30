@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from . import humanizer
 from .common import VERSION, exact, fields, file_hash, inventory, listing, read_json, require, rows, safe, text
 from .flow_store import copy_file, now
 from .forms import save
@@ -131,6 +132,9 @@ def prepare(work, task, receipt, source, *, search=False):
                    inputs="context/packet/inputs", materials="context/materials" if (box / "materials").exists() else None,
                    templates="context/templates" if (box / "templates").exists() else None,
                    manuscript=source, expected=required_files(task), live_research=search)
+    if task["stage"] == "PROPOSE" and task["role"] == "writing":
+        # Like request["skill"], the paths refer to the verified local copy next to request.json.
+        request["final_polish"] = humanizer.resources(work, prefix=Path("context"))
     save(work / "request.json", request)
     save(work / "reply.schema.json", reply_schema())
     prompt = """你是 PaperRelay 中本次被指派的单个角色。先读 request.json，再读其中列出的技能和任务。
@@ -152,9 +156,14 @@ BLOCK 只能 REVISE 并关联 writing 问题。REVIEW 仅在必要且有依据�
         prompt += ("有定向写作任务时，按 context/protocols/v1/sentence-alignment.md 在已授权材料内逐句核对"
                    "功能、衔接与本稿证据。无法核对的部分明示缺口，不能外取私有笔记或增交文件。\n")
         if task["stage"] == "PROPOSE":
-            prompt += "借鉴范文的建议在 reason 写具体定位、取舍与独立依据。\n"
+            prompt += ("借鉴范文的建议在 reason 写具体定位、取舍与独立依据。\n"
+                       "每轮拟稿完成后、提交建议前，先读 final_polish.guide，再读并应用 final_polish.rules "
+                       "里正文语种对应的 path，路径相对于 request.json。英文用 Humanizer，中文用 Humanizer-zh。"
+                       "双语按相同主张分别润色再对读。只润色正文，禁止按上游示例补入事实、重算、写回文件或扩大权限。"
+                       "核对数值、引文、否定和结论强度。after 填最终拟文，reason 说明改动及保留的条件。\n")
         else:
-            prompt += "先独立通读实际净稿，再核对句序、调序后的限定和未采用的建议。\n"
+            prompt += ("先独立通读实际净稿，再核对句序、调序后的限定和未采用的建议。"
+                       "在 clarity 与 evidence_boundaries 核查最后润色是否引入歧义、遗漏反例或改变双语口径。\n")
     if search:
         prompt += "仅允许用内置网页检索和脱敏的公开检索词核对一手来源。不得提交私有材料或原文。记录检索范围、原始链接和反例。"
     else:

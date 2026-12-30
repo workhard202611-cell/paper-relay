@@ -131,6 +131,34 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(list(path.rglob("approval.json")))
         self.assertFalse(list(path.rglob("private.json")))
 
+    def test_final_polish_is_available_to_each_proposal_but_not_the_reviewer(self):
+        jobs = read_json(self.base / "revision/jobs.json")["jobs"]
+        rounds = []
+        for job in jobs:
+            work = Path(job["workspace"])
+            if job["stage"] == "WRITE":
+                self.assertEqual(job["driver"], "authorized_copy")
+                self.assertFalse((work / "reply.json").exists())
+                continue
+            if not (work / "request.json").is_file():
+                continue
+            request = read_json(work / "request.json")
+            if job["stage"] != "PROPOSE":
+                self.assertNotIn("final_polish", request)
+                self.assertFalse((work / "context/roles/writing-agent").exists())
+                continue
+            rounds.append(request["round_id"])
+            self.assertEqual(request["expected"], ["edits.json"])
+            self.assertFalse(request["live_research"])
+            rules = request["final_polish"]
+            self.assertTrue((work / rules["guide"]).is_file())
+            self.assertEqual(set(rules["rules"]), {"en", "zh"})
+            for item in rules["rules"].values():
+                path = work / item["path"]
+                self.assertEqual(file_hash(path), item["sha256"])
+                self.assertTrue((path.parent / "LICENSE").is_file())
+        self.assertEqual(rounds, ["W01", "W02"])
+
     def test_approval_stops_even_when_asked_to_run_everything(self):
         stop = self.to_author()
         self.assertEqual(len(self.invoke("history")["jobs"]), 4)

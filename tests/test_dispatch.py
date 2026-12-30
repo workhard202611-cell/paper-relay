@@ -11,7 +11,7 @@ from unittest.mock import patch
 from test_review_agent import call, file_hash, read_json, write
 import flow_demo
 import runtime_demo
-from contract import runtime_worker
+from contract import humanizer, runtime_worker
 
 
 class DispatchTests(unittest.TestCase):
@@ -170,6 +170,12 @@ class DispatchTests(unittest.TestCase):
                 choice = self.choose()
                 self.waiting("AWAITING_FORWARD")
                 kit = self.relay(f"work-{n}", options=options)
+                if state["stage"] == "PROPOSE":
+                    resources = humanizer.resources(kit)
+                    self.assertEqual(resources, humanizer.resources(humanizer.REPO))
+                    self.assertIn(resources["guide"], (kit / "INSTRUCTIONS.md").read_text(encoding="utf-8"))
+                    self.assertEqual(read_json(kit / "manifest.json")["binding"]["expected"],
+                                     ["edits.json", "original.md"])
                 self.waiting("AWAITING_RETURN")
                 out = self.original_reply(kit)
                 result = self.flow("reply", out, root=kit)

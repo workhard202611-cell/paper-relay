@@ -62,4 +62,4 @@ python3 -B tools/relay.py writing lint workspace/study-001/materials/original.md
 - [On Empirical Comparisons of Optimizers for Deep Learning](https://arxiv.org/abs/1910.05446) 将调参协议如何影响比较结果作为核心问题。可以把会改变排序的重要实验条件放在结论旁边。
 - [Descending through a Crowded Valley](https://arxiv.org/abs/2007.01547) 把跨任务差异和实用选择建议同时呈现。即使没有全面领先的单一方法，仍可提出证据支持的贡献。
 
-以上为写作方法与原作结构参考。实现使用项目自有检查逻辑，没有安装第三方技能，也没有把案例当作本项目的实测结果。
+以上项目用于写作方法与原作结构参考。防御性表述筛查使用项目自有规则。此后由写作端使用[随角色分发的两份 Humanizer 技能](../../roles/writing-agent/references/open-source.md)做最后一次语言润色，按[写作协议](writing.md#最后一次语言润色)提交最终拟文。技能示例不提供研究证据。

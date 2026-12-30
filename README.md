@@ -41,6 +41,18 @@ python3 -B examples/alignment_demo.py workspace/alignment-demo
 
 打开 `workspace/reading-demo/reading.md` 看精读示例。再打开 `workspace/alignment-demo/report/index.html`，搜索 `U0004`，展开范文查看第二句的取舍。`writing align` 还会生成逐句 CSV 和检查记录。真实笔记、稿件和 PDF 留在私有目录。已绑定运行器在升级角色或协议后按[运行器手册](protocols/v1/runtime.md)复核并新建配置。
 
+## 最后一轮语言润色
+
+写作 Agent 在每轮提案前用 [Humanizer](roles/writing-agent/references/humanizer/SKILL.md) 校读英文，用 [Humanizer-zh](roles/writing-agent/references/humanizer-zh/SKILL.md) 校读中文。双语稿逐段核对比较对象、数字、引用和结论强度。规则随写作角色及其外部任务包提供，无需另装插件或上传稿件。
+
+**证据与结构核对 → 语言润色 → 作者逐项许可 → 按批准文字生成净稿 → 独立复审和终检。** 返修重新走这一轮。只有一段需要改时，写作人只处理该段。[查看论文适用规则与中英示例](roles/writing-agent/references/final-polish.md)。
+
+```sh
+python3 -B tools/relay.py writing humanizer
+```
+
+这条命令离线核验两份技能及许可，列出写作人应读的本地路径。具体改写由写作 Agent 完成。已有两版文字时可用 [`--compare`](roles/writing-agent/references/operations.md#对照润色前后) 只读检查敏感改动。
+
 ## 从文献推算实验量，训练前看完整结果表
 
 在新课题中加 `--study-profile` 启用[整篇结果预览](protocols/v1/experiment-preview.md)。调研端逐篇列对手、指标、涨幅和原表图。计划端按研究问题取并集，逐项标出沿用、调整、新增或缺口。主控在对话里先报总量，再展示覆盖矩阵、预算和正文、附录的每张结果表，未测位置统一写“待测”。只做方案可停在这里。

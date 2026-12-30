@@ -3,7 +3,7 @@ import tempfile
 from pathlib import Path
 
 from .common import control, file_hash, require, sha
-from . import alignment, exemplars, prose
+from . import alignment, exemplars, humanizer, prose
 from .revisions import render
 from .writing_contract import read_packet, source_args
 
@@ -13,6 +13,8 @@ def execute(args):
         return exemplars.run(args)
     if args.action == "align":
         return alignment.run(args)
+    if args.action == "humanizer":
+        return humanizer.run(args)
     if args.action == "lint":
         return prose.screen(args.source)
     packet = read_packet(args.packet, args.sha256, args.writer)
@@ -61,6 +63,11 @@ def add_parser(commands):
     mode.add_argument("--report-dir", type=Path, help="create private HTML, CSV and checks in a new directory")
     lint = actions.add_parser("lint", help="screen a manuscript for defensive prose, without editing it")
     lint.add_argument("source", type=Path)
+    final = actions.add_parser("humanizer", help="verify offline writing skills and optionally compare two text copies")
+    final.add_argument("--language", choices=("en", "zh", "both"), default="both",
+                       help="language of manuscript prose, not the author's notes")
+    final.add_argument("--compare", type=Path, nargs=2, metavar=("BEFORE", "AFTER"),
+                       help="check one language before and after the final style pass, without rewriting")
     for name, label in (("check", "validate a writing handoff without creating a draft"),
                         ("propose", "present evidence-linked suggestions for author review"),
                         ("revise", "prepare only authorized passages in a new writer directory")):

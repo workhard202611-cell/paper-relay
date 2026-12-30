@@ -4,6 +4,18 @@
 
 演练只演示交接。选题案例以真实开源项目调研为起点，实验任务均为合成。开放性复算案例使用 14 对人为构造的数字。封闭性案例使用两个模拟基准。所有模拟审批、日志和设备记录都不构成科研结论或真实项目的授权。
 
+## 语言润色前后的复核
+
+运行以下命令核对[最后一次语言润色](../roles/writing-agent/references/final-polish.md)的合成示例。第一条列出英文和中文技能。下一条比较两份预写的英文稿。最后一条演示如果把未测量的吞吐量写成已有结果，并误改延迟单位，程序会提示什么。
+
+```sh
+python3 -B tools/relay.py writing humanizer
+python3 -B tools/relay.py writing humanizer --language en --compare examples/polish/draft.md examples/polish/revised.md
+python3 -B tools/relay.py writing humanizer --language zh --compare examples/polish/draft-zh.md examples/polish/drift-zh.md
+```
+
+英文示例应返回 `NO_MATCH`，中文反例应返回 `REVIEW` 和退出码 3。对照程序只读文件，实际编辑和语义判断由写作人与独立审稿人完成。使用[运行器返修演练](#混合产品交接和改后再审)还可核对两轮 PROPOSE 中的 `request.json`，两轮都会携带 `final_polish`。
+
 ## 时序预测与全篇结果预览
 
 ```sh

@@ -117,7 +117,7 @@ python3 -B tools/relay.py flow submit "$ROOT" --head "$HEAD" \
 | 7 · `R3_PILOT` | 审稿 | `--input` 独立复核目录，`--sha256` 审稿回执的 `index_sha256` | 对照独立报告重建全部结果。只有试交完整 `PASS` 才生成 `pilot-pass.json` 和正式单。 |
 | 8 · `FINAL` | 实验 | `--input delivery.zip --sender sender.json` | 正式单已带原试交 ZIP，仅执行 `to-run.csv` 中的余项，完整交付两阶段证据。 |
 | 9 · `R3_FINAL` | 审稿 | 同 R3 试交，使用正式批次实物 | 逐项核对 `AVAILABLE`、`HOLD` 和[封闭性问题门槛](closed-questions.md)，仅按获准内容生成 `writing.json`。 |
-| 10 · `PROPOSE` | 写作 | `--input edits.json`，首次加 `--baseline` 原稿或 `--new md`、`--new txt`、`--new tex` | [逐项建议](../../roles/writing-agent/references/operations.md)绑定证据和底稿。返修自动使用上轮核实净稿。生成建议和空白授权表。 |
+| 10 · `PROPOSE` | 写作 | `--input edits.json`，首次加 `--baseline` 原稿或 `--new md`、`--new txt`、`--new tex` | 返修使用上轮核实净稿。完成[最后一轮语言润色](writing.md#最后一次语言润色)后，将[逐项建议](../../roles/writing-agent/references/operations.md)绑定证据和底稿，生成空白授权表。 |
 | 11 · `APPROVE_EDITS` | 作者 | `--input` 逐条许可，`--sha256` 作者原件摘要 | 决定为 `APPROVED`、`REJECTED`、`DEFERRED` 或 `UNANSWERED`。无批准项时保留原稿并暂缓。 |
 | 12 · `WRITE` | 写作 | `--input` 本轮 `writing revise` 返回的目录 | 仅交净稿、`changes.diff`、`highlight.html`、`proof.json`。调度器从正式证据重建许可范围并逐字节比对。 |
 | 13 · `R4` | 审稿 | `--input` 稿件决定，`--sha256` 决定摘要 | 检查贡献、方法、证据、引用、图表、局限和可读性。不得修改稿件。 |

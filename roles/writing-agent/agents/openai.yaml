@@ -1,4 +1,4 @@
 interface:
   display_name: "PaperRelay 论文写作与润色"
-  short_description: "从同刊逐句分析到全文润色，用本稿证据解释每项改动，按作者许可交付对照"
-  default_prompt: "使用 $writing-agent 核对写作交接单。定向写作先精读至少三篇同刊同类全文，选主范文，逐段梳理问题，逐句借鉴功能和衔接。用本稿证据提出独立表述并标明取舍，按作者逐项授权修改，再把实际净稿交独立复审。"
+  short_description: "逐句对照同刊论文，按语种用 Humanizer 润色，按作者许可交付对照"
+  default_prompt: "使用 $writing-agent 核对写作交接单。定向写作先精读至少三篇同刊同类全文，选主范文，逐句借鉴功能和衔接。用本稿证据起草，最后用 Humanizer 润色英文、Humanizer-zh 润色中文，核对主张和限定。提交最终拟文供作者逐项决定，按许可生成净稿并交独立复审。"

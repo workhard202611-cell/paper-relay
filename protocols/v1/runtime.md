@@ -182,6 +182,7 @@ python3 -B tools/relay.py runtime run "$ROOT" --head "$HEAD" \
 | 相对路径 | 内容 |
 |---|---|
 | `request.json` | `project`、`topic`、`task_id`、`role`、`actor`、`stage`、`round_id`、`issues`、`instructions`、`forms`、`expected` 和相对路径。以实际请求为准。 |
+| `request.json` 中的 `final_polish` | 仅写作提案。`guide` 指向论文适用规则，`rules.en` 和 `rules.zh` 各含 `path` 与 `sha256`。路径相对于 `request.json`，指向已核验的本地角色副本。 |
 | `context/packet/` | 调度器已交接并验收的 `task.json`、`TASK.md`、草表和按需提供的 `inputs/`。第一轮调研可能没有输入目录。 |
 | `context/roles/`、`context/protocols/` | 当前角色的技能、参考资料和交付协议快照。 |
 | `context/materials/`、`context/templates/` | 可选的专用材料和运行器生成的起始表。`manuscript` 另列原稿路径或新稿格式。 |
@@ -213,7 +214,7 @@ Path(sys.argv[2]).write_text(json.dumps(reply, ensure_ascii=False), encoding="ut
 | `R1`、`R2` | `decision.json` | 据 `decision.draft.json` 填写检查依据、决定和问题单。核对审稿人、计划或来源摘要。 |
 | `PLAN` | `design.json` | 据 `context/templates/design.json`、`evidence.json` 和实际备料编制，调用正式计划生成器，验证矩阵、证据、附件和前版。 |
 | `R3_PILOT`、`R3_FINAL` | `review/audit.md`、`review/decision.json`、`review/recomputed.csv`、`review/method/` 下至少一份实际核算方法 | 从 `context/packet/inputs/intake/review/` 和原始 ZIP 独立复算。若有 `resolutions.draft.json`，另交 `resolutions.json`。从原始证据重建报告并复核。 |
-| `PROPOSE` | `edits.json` | 只用放行目标，对照[写作协议](writing.md)核查证据引用、原句、改法及理由，生成作者许可草表。 |
+| `PROPOSE` | `edits.json` | 只用放行目标。按[写作协议](writing.md)核查证据、原句和理由。交件前读 `final_polish.guide`，按稿件语种应用对应规则，双语分别处理。缺件或无能力校读时报告受阻。 |
 | `R4`、`R5` | `assessment.json` | 据 `assessment.draft.json` 核对许可、实际差异、证据、未解决问题和复验依据。 |
 
 `PILOT`、`FINAL` 使用[受控执行程序](../../roles/experiment-agent/references/operations.md)，生成 `delivery.zip` 与包外 `sender.json`。`WRITE` 由写作工具确定性地应用已批准的更改。以上三个阶段均不接受自由文本程序替代。

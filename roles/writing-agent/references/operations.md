@@ -4,6 +4,22 @@
 
 已定目标期刊时，在写作目录外的私有研究笔记中先用 `writing exemplars` 核对精读，再用 [`writing align`](../../../protocols/v1/sentence-alignment.md) 关联本稿每个复核单元。把写作理由和证据编号带回下面的提案。部分获准时，根据真正生成的净稿另建对照，不把未采用的建议写成成果。运行器或外部执行方只能在本单许可和材料范围内工作。
 
+## 对照润色前后
+
+每轮定稿建议前按[最后一轮语言润色](final-polish.md)读取匹配语种的规则，实际通读和编辑。以下命令不联网、不改稿。第一条核验技能与许可，第二条比较同一语种的两版文字。请将路径换成已有的私有文本。
+
+```sh
+python3 -B tools/relay.py writing humanizer --language both
+python3 -B tools/relay.py writing humanizer --language en --compare workspace/before.md workspace/after.md
+```
+
+- `--language` 可选 `en`、`zh`、`both`，默认两份规则。`HUMANIZER_READY` 表示指定的本地规则和许可文件与登记版本一致。运行器的只读写作人直接按 `request.json` 导航，不代跑命令。
+- `--compare` 只比较语言润色前后的拟稿。两份文本须是同一后缀的 UTF-8 `.md`、`.txt` 或 `.tex`。双语各比一次。Word 或多文件工程可在私有工作区按相同范围导出阅读副本，另行核对域、排版和附件。不要把中间稿附进正式回件。
+- `POLISH_COMPARED` 返回两份文件摘要、变更提示 `flags` 与表述规则 `prose_rules`，不输出原文。`first_differences` 按出现顺序列出每类首个不一致处的行号。一侧没有对应项时该侧为 `null`。提示涵盖常见数字及单位、引文、限定、引语、公式、代码与交叉引用。
+- `NO_MATCH` 返回 0，`REVIEW` 或 `REVISE` 返回 3，输入或技能校验错误返回 2。规则可能漏报主客体对换、复杂公式、隐含的因果增强等变化，也可能提示等义改写。仍须回看实际句子和证据。程序不评定作者身份或润色质量。
+
+## 正式交件
+
 在仓库根目录执行。`PACKET` 指向审稿人交出的 `writing.json`，`WRITING_SHA` 来自单独保存的可信回执，`WRITER` 为该文件指定的写作人。`BASE` 为独立写作目录。各次输出使用新目录。
 
 ```sh
@@ -22,7 +38,7 @@ python3 -B tools/relay.py writing check "$PACKET" --sha256 "$WRITING_SHA" --writ
       "cell_ids": ["FA-Acc", "FB-Acc"],
       "before": "Accuracy was high.",
       "after": "Accuracy was 85% on benchmark A and 90% on benchmark B.",
-      "reason": "用合成样例的独立核算值替代笼统判断。"
+      "reason": "以两个模拟基准的核算值替代笼统判断，分别写出各自准确率，保留基准与数值的对应关系。"
     }
   ]
 }

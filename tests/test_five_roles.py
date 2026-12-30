@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 from test_review_agent import call, file_hash, read_json, relay, review_demo, write
 
@@ -78,6 +79,27 @@ class FiveRoles(unittest.TestCase):
                     "--authorization", self.auth, "--authorization-sha256", file_hash(self.auth))
         self.assertEqual((c, r["applied"]), (0, ["C01"]))
         self.assertEqual(file_hash(self.w / "another/clean.md"), file_hash(self.round / "clean.md"))
+
+    def test_polish_precedes_approval_and_has_no_post_approval_write_access(self):
+        proposal = self.w / "proposal"
+        options = ["--writer", "demo-writer", "--sha256", self.pin, "--manuscript", self.original,
+                   "--edits", self.edits]
+        code, result = call("writing", "propose", self.packet, proposal, *options)
+        self.assertEqual((code, set(result["polish_resources"]["rules"])), (0, {"en", "zh"}))
+        self.assertEqual(result["binding"], read_json(self.auth)["binding"])
+        outside = self.root / "no-role-files"
+        out = self.w / "copy"
+        with patch("contract.humanizer.REPO", outside):
+            self.assertEqual(call("writing", "propose", self.packet, self.w / "bad", *options)[0], 2)
+            self.assertFalse((self.w / "bad").exists())
+            code, record = call("writing", "revise", self.packet, out, *options,
+                                "--authorization", self.auth, "--authorization-sha256", file_hash(self.auth))
+            self.assertEqual((code, record["applied"]), (0, ["C01"]))
+            first, second = read_json(self.edits)["edits"]
+            expected = self.original.read_text(encoding="utf-8").replace(first["before"], first["after"])
+            self.assertEqual((out / "clean.md").read_text(encoding="utf-8"), expected)
+            self.assertIn(second["before"], expected)
+            self.assertEqual(self.manuscript()[0], 0)
 
     def test_wrong_recipient_or_tampered_transfer_blocks(self):
         self.assertEqual(call("writing", "check", self.packet, "--sha256", self.pin, "--writer", "outsider")[0], 2)

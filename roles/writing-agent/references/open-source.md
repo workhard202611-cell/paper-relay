@@ -1,5 +1,16 @@
 # 写作工作流的设计参考
 
+## 随写作角色分发的规则
+
+下列两份上游 `SKILL.md` 与各自的 MIT 许可按所列提交原样保存。写作人按[论文适用约束](final-polish.md)选用。更新时一起复核上游正文与许可、[文件摘要](../../../tools/contract/humanizer.py)和行为测试，再绑定新的运行器配置。执行任务时不联网更新。
+
+| 语种与版本 | 上游固定版本 | 本地规则与许可 |
+| --- | --- | --- |
+| 英文 5.0.2 | [blader/humanizer · 897c4c2](https://github.com/blader/humanizer/tree/897c4c2d4ba6af94e842382c0a1df9fea419e121) | [Humanizer](humanizer/SKILL.md) · [MIT，Siqi Chen](humanizer/LICENSE) |
+| 中文 2026-09-23 | [op7418/Humanizer-zh · f4518a8](https://github.com/op7418/Humanizer-zh/tree/f4518a8eab97b8bfebc66a89d34320a89bef6930) | [Humanizer-zh](humanizer-zh/SKILL.md) · [MIT，歸藏](humanizer-zh/LICENSE) |
+
+## 其他工作流参考
+
 以下资料分别用于提纲、证据、编辑、比较和渲染。项目无需安装这些工具，表中“落实”是 PaperRelay 的设计选择。链接指向公开项目，行号可能随更新移动。末列记录所读文件的 Git 对象摘要前 12 位。
 
 | 资料 | 可借鉴的工作方式 | 本项目的落实 | 版本 |

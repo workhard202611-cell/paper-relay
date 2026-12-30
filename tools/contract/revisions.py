@@ -8,7 +8,7 @@ from .common import (
     require, rows, sha, text, timestamp, unique_ids,
 )
 from .research_io import encoded, md
-from . import prose
+from . import humanizer, prose
 
 
 def proposals(result, source, data, new=False):
@@ -117,9 +117,13 @@ def render(packet, args, *, propose=False):
                    round_id=ident(args.round_id, "writing round"), mode="NEW" if new else "REVISION",
                    manuscript_sha256=sha(baseline), source_format=suffix, edits_sha256=sha(edits))
     if propose:
+        # Only new proposals need the writer's resources. Historical approvals and R4/R5
+        # must remain reproducible from pinned edits without access to the writer's role.
+        resources = humanizer.resources(humanizer.REPO)
         draft = dict(binding=binding, author_ref="", approved_at="", decisions=dict.fromkeys(items, "UNANSWERED"))
         lines = ["# 待作者审阅的文字建议", "", "核对原句、拟写文字、依据和限定范围。"
-                 "仅有实验批准或审稿通过并不授权写作。", ""]
+                 "仅有实验批准或审稿通过并不授权写作。", "",
+                 "请按最终拟文逐项决定。重点核对语言润色后保留的比较对象、数值与适用范围。批准后不再自动改写。", ""]
         for iid, item in items.items():
             tid = item["target_id"]
             lines += [f"## {md(iid)} · {md(item['location'])}", "",
@@ -131,6 +135,7 @@ def render(packet, args, *, propose=False):
                 lines += [f"- 交独立审稿核对　{hit['rule']} · {md(hit['advice'])}", ""]
         lines += ["生成副本后须按本轮净稿独立复审，包括未改段落与必要限制。", ""]
         status = dict(gate="AWAITING_AUTHOR", binding=binding, proposed=list(items), screening=screening,
+                      polish_resources=resources,
                       manuscript_authorized=False)
         return status, {"authorization.draft.json": encoded(draft), "proposals.md": "\n".join(lines).encode()}
     decision, pin = approval(args, binding, items, packet)

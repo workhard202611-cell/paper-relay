@@ -111,7 +111,7 @@ python3 -B tools/relay.py flow relay "$ROOT" "$OUTBOX" \
 | PLAN | `case/`、`design.json` 和已登记的 `attachments/` |
 | PILOT、FINAL | `delivery.zip`、`sender.json`。补件和更正仍交整包。 |
 | R3_PILOT、R3_FINAL | `review/`、`audit report` 输出的 `audit-receipt.json` 和按需提供的 `resolutions.json` |
-| PROPOSE | `edits.json`。若另附单列原稿，原样交还 `original.md`、`original.txt` 或 `original.tex`。 |
+| PROPOSE | 包内按[本地规则](writing.md#最后一次语言润色)完成最后一轮润色，只交 `edits.json`。若另附单列原稿，原样交还 `original.md`、`original.txt` 或 `original.tex`。 |
 | WRITE | `submitted/` 内为净稿、差异、可视对照和证明文件 |
 | R4、R5 | 各自本轮的 `assessment.json` |
 

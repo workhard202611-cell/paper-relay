@@ -5,7 +5,7 @@ import zipfile
 from pathlib import Path
 from types import SimpleNamespace as Options
 
-from . import dispatch, flow_store as store
+from . import dispatch, flow_store as store, humanizer
 from .common import (control, digest, fields, file_hash, inventory, listing, parse_json,
                      read_json, require, sha, text)
 from .forms import save
@@ -89,6 +89,8 @@ def instructions(task, binding):
         source = binding["source"]
         lines.append("本轮从指定原稿提出逐项建议。随单单列的 original 文件必须原样交回。"
                      if not source.get("new") else "按新稿模式拟写，格式 " + source["new"] + "。")
+        lines.append(f"交件前按[最后一轮语言润色]({humanizer.GUIDE.as_posix()})读取包内对应语种规则。"
+                     "只用已放行的事实。不得上传稿件、安装工具或附上中间稿。")
     elif stage == "WRITE":
         lines.append("用 writing revise 生成 submitted/。逐项应用许可，不得直接改写原件或扩大范围。")
     elif stage in ("R4", "R5"):
@@ -136,6 +138,8 @@ def assemble(root, history, head, choice, args, kit):
     else:
         require(not args.baseline and not args.new, "do not replace a prior manuscript or send unrelated text")
     store.copy_tree(role_files(task["role"]), kit / Path(task["skill"]).parent)
+    if task["stage"] == "PROPOSE":
+        humanizer.resources(kit)
     store.copy_tree(REPO / "protocols", kit / "protocols")
     store.copy_file(REPO / "tools/relay.py", kit / "tools/relay.py")
     for path in sorted((REPO / "tools/contract").glob("*.py")):
