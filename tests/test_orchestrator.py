@@ -382,13 +382,20 @@ class Orchestrator(unittest.TestCase):
         edit = read_json(self.roles / "demo-writer/10-PROPOSE/proposal/edits.json")["edits"][0]
         edit["before"] = ""
         path = self.dir / "new.json"
+        write(path, dict(edits=[dict(edit, after="这里是中文正文。")]))
+        error = self.action("submit", "--input", path, "--new", "tex", expect=2)
+        self.assertIn("MANUSCRIPT_LANGUAGE", error["error"])
         write(path, dict(edits=[edit]))
         self.action("submit", "--input", path, "--new", "tex")
         folder = self.dir / "author"
         self.action("export", folder)
         choice = read_json(folder / "authorization.draft.json")
         self.assertEqual(choice["binding"]["mode"], "NEW")
-        self.record(dict(choice, author_ref="SIMULATED-new", approved_at=now(), decisions={"C01": "APPROVED"}))
+        self.assertEqual(choice["binding"]["manuscript_language"], "en")
+        decision = dict(choice, author_ref="SIMULATED-new", approved_at=now(), decisions={"C01": "APPROVED"})
+        wrong = dict(decision, binding=dict(choice["binding"], manuscript_language="zh"))
+        self.assertIn("authorization for another", self.record(wrong, expect=2)["error"])
+        self.record(decision)
         task = self.dir / "writer"
         self.action("export", task)
         src = task / "inputs"
@@ -398,6 +405,12 @@ class Orchestrator(unittest.TestCase):
                             "--authorization-sha256", file_hash(src / "authorization.json"))
         self.assertEqual(code, 0, result)
         self.assertEqual(self.action("submit", "--input", self.dir / "draft")["stage"], "R4")
+
+    def test_author_can_set_manuscript_language_at_project_creation(self):
+        code, result = call("flow", "init", self.project, "--project", "study", "--topic", "测试",
+                            "--author", "author", "--manuscript-language", "zh")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(self.status()["manuscript_language"], "zh")
 
     def test_different_r4_cannot_be_reused_for_r5(self):
         self.start(14)

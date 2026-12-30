@@ -18,6 +18,7 @@ def source_options(step):
     folder = step.at("PROPOSE")
     config = read_json(folder / "source.json")
     return Options(action="propose", sha256=file_hash(step.at("R3_FINAL", "writing.json")),
+                   manuscript_language=step.state.get("manuscript_language"),
                    round_id=round_id(step.state), edits=folder / "edits.json", new=config["new"],
                    manuscript=folder / config["file"] if config["file"] else None)
 
@@ -42,6 +43,8 @@ def propose(step, args):
                 "a revision must use the last verified copy")
     source = old or args.baseline
     require(bool(source) != bool(args.new), "supply a baseline file or --new")
+    if args.new:
+        step.state.setdefault("manuscript_language", "en")
     name = None
     if source:
         require(source.suffix.lower() in (".md", ".txt", ".tex"), "invalid baseline file type")
@@ -69,8 +72,8 @@ def approve_edits(step, args):
     received(args, step.data / "authorization.json")
     opts = authorized_options(step)
     draft = read_json(step.at("PROPOSE", "authorization.draft.json"))
-    decision, pin = revisions.approval(opts, draft["binding"], draft["decisions"], packet(step, opts),
-                                       allow_empty=True)
+    decision, pin = revisions.read_authorization(opts)
+    revisions.approval(decision, draft["binding"], draft["decisions"], packet(step, opts), allow_empty=True)
     if "APPROVED" in decision["decisions"].values():
         advance(step.state)
     else:

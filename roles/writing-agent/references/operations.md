@@ -2,6 +2,8 @@
 
 先读[论文表述与改后复审](../../../protocols/v1/prose.md)。可运行 `python3 -B tools/relay.py writing lint 原稿.md` 做只读诊断。提案及改稿均会核对新增表述，净稿交独立审稿人逐项复核。
 
+新稿和 `writing lint` 默认按英文稿检查。中文原稿用 `writing lint 原稿.md --manuscript-language zh`，双语用 `both`。独立提案时在 `writing propose` 指定[稿件语种](../../../protocols/v1/writing.md#稿件语种)。下方 `humanizer --language` 仅选择校读资源。
+
 已定目标期刊时，在写作目录外的私有研究笔记中先用 `writing exemplars` 核对精读，再用 [`writing align`](../../../protocols/v1/sentence-alignment.md) 关联本稿每个复核单元。把写作理由和证据编号带回下面的提案。部分获准时，根据真正生成的净稿另建对照，不把未采用的建议写成成果。运行器或外部执行方只能在本单许可和材料范围内工作。
 
 ## 对照润色前后

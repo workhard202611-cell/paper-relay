@@ -12,6 +12,7 @@ from .common import ident, read_json, require, text
 from .flow_report import report
 from .flow_rules import ROUTE, assignee, author_action, destinations
 from .flow_tasks import build
+from .writing_contract import language_option
 
 PEOPLE = {"research": "researcher", "planning": "planner", "experiment": "executor",
           "review": "reviewer", "writing": "writer", "author": "author"}
@@ -63,6 +64,7 @@ def add_parser(commands):
             cmd.add_argument("--project", required=True)
             cmd.add_argument("--topic", required=True)
             survey.add_option(cmd)
+            language_option(cmd)
             cmd.add_argument("--lead", help="research lead responsible for dispatch decisions, defaults to author")
             for key in PEOPLE.values():
                 cmd.add_argument("--" + key, default=key, required=key == "author")
@@ -120,6 +122,8 @@ def summary(event, pin):
     state, seq = event["state"], event["seq"]
     role, actor = assignee(state)
     extra = {}
+    if state.get("manuscript_language"):
+        extra["manuscript_language"] = state["manuscript_language"]
     if state.get("study_profile"):
         extra["study_profile"] = state["study_profile"]
         if "PLAN" in state["refs"]:
@@ -149,6 +153,8 @@ def initialize(args):
                  reason="", round=0, ticket=None, correction=None, usable=[], withheld=[], excluded={})
     if args.study_profile:
         state["study_profile"] = args.study_profile
+    if args.manuscript_language:
+        state["manuscript_language"] = args.manuscript_language
     root.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=root.parent, prefix=".init-") as tmp:
         fresh = Path(tmp) / "project"

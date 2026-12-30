@@ -56,7 +56,7 @@ NUMBERS = re.compile(r"(?<![A-Za-z0-9_.])[+-]?\d+(?:\.\d+)?(?:%|％|\\%)?")
 CITES = re.compile(r"\\(?:cite\w*|ref)\{[^{}]+\}|\[\d+(?:[-,， ]+\d+)*\]")
 
 
-def inspect(source, items=None, applied=()):
+def inspect(source, items=None, applied=(), *, language=None):
     require(isinstance(source, str) and "\x00" not in source, "expected UTF-8 manuscript text")
     hits = {}
     starts = [0] + [m.end() for m in re.finditer("\n", source)]
@@ -65,6 +65,17 @@ def inspect(source, items=None, applied=()):
         require(len(hits) < 2000, "too many prose signals, review individual sections first")
         hits[f"P{len(hits)+1:03d}"] = dict(rule=code, level=level, location=where,
                                           excerpt=" ".join(sample.split())[:180], advice=advice)
+
+    if language == "en":
+        # Catch Chinese paragraphs even below an English abstract. This is a screen,
+        # not language identification. Leave short names and quoted examples alone.
+        for line, passage in enumerate(source.splitlines(), 1):
+            words = re.sub(r'“[^”]*”|"[^"]*"|https?://\S+', "", passage)
+            han = len(re.findall(r"[\u3400-\u9fff]", words))
+            if han >= 4 and (han * 2 >= len(re.findall("[A-Za-z]", words)) or re.search("[。！？]", words)):
+                add("MANUSCRIPT_LANGUAGE", "BLOCK", f"line {line}", passage,
+                    "英文稿中发现疑似中文正文。核对作者的语种要求和该段文字。")
+                break
 
     normalized = re.sub(r"\s", " ", source)
     matches = []
@@ -93,18 +104,18 @@ def inspect(source, items=None, applied=()):
     return hits
 
 
-def screen(path):
+def screen(path, language):
     raw = control(path)
     require(path.suffix.lower() in (".md", ".tex", ".txt"), "use a text, Markdown or TeX manuscript")
-    hits = inspect(raw.decode("utf-8"))
+    hits = inspect(raw.decode("utf-8"), language=language)
     hard = [key for key, hit in hits.items() if hit["level"] == "BLOCK"]
-    return dict(gate="PROSE_SCREENED", source_sha256=sha(raw), findings=hits, blocked=hard,
+    return dict(gate="PROSE_SCREENED", source_sha256=sha(raw), manuscript_language=language, findings=hits, blocked=hard,
                 screen="REVISE" if hard else "REVIEW" if hits else "NO_MATCH",
                 independent_review_required=True, publication_authorized=False)
 
 
-def proposed(key, item):
-    hits = inspect(item["after"], {key: item}, [key])
+def proposed(key, item, language=None):
+    hits = inspect(item["after"], {key: item}, [key], language=language)
     for hit in hits.values():
         require(hit["level"] != "BLOCK", f"{key} {hit['rule']} {hit['location']}: {hit['advice']}")
     return hits

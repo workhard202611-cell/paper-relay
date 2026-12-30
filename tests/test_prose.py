@@ -26,9 +26,9 @@ class ProseTests(unittest.TestCase):
         self.args = SimpleNamespace(new=None, manuscript=self.source, action="propose", sha256="4"*64,
                                     round_id="W01", edits=self.root/"edits.json", authorization=self.root/"auth.json")
 
-    def proposal(self, before, after):
+    def proposal(self, before, after, reason="Compare measured values on the provided task."):
         write(self.args.edits, dict(edits=[dict(id="C1", location="Results", target_id="T",
-              cell_ids=["F"], before=before, after=after, reason="Compare measured values on the provided task.")]))
+              cell_ids=["F"], before=before, after=after, reason=reason)]))
         return revisions.render(self.packet, self.args, propose=True)
 
     def revise(self, files):
@@ -62,6 +62,52 @@ class ProseTests(unittest.TestCase):
         with self.assertRaisesRegex(Invalid, "PREEMPT"):
             self.proposal("", "To preempt reviewer objections, we evaluated both models.")
 
+    def test_new_manuscript_defaults_to_english_not_the_language_of_notes(self):
+        self.args.new = "md"
+        for passage in ("本文比较两个模型。", "# Results\n\n**表 1** 两个模型的误差",
+                        "Abstract: We evaluated both models.\n\n本文比较 CNN 和 LSTM 的误差。"):
+            with self.subTest(passage=passage), self.assertRaisesRegex(Invalid, "MANUSCRIPT_LANGUAGE"):
+                self.proposal("", passage)
+        body = "We evaluated both models at 北京 station."
+        status, files = self.proposal("", body, "同一站点的同一测试期。")
+        self.assertEqual(status["binding"]["manuscript_language"], "en")
+        proof, output = self.revise(files)
+        self.assertEqual(proof["binding"], status["binding"])
+        self.assertEqual(output["clean.md"], body.encode())
+
+    def test_explicit_chinese_bilingual_and_existing_chinese_source(self):
+        for language in ("zh", "both"):
+            self.args.new = "md"
+            self.args.manuscript_language = language
+            passage = "本文比较两个模型。" + ("\nWe evaluated both models." if language == "both" else "")
+            _, files = self.proposal("", passage)
+            proof, _ = self.revise(files)
+            self.assertEqual(proof["binding"]["manuscript_language"], language)
+        self.args.new = self.args.manuscript_language = None
+        self.source.write_text("这是原有的中文稿。", encoding="utf-8")
+        _, files = self.proposal("这是原有的中文稿。", "本文比较两个模型。")
+        self.assertEqual(self.revise(files)[1]["clean.md"].decode(), "本文比较两个模型。")
+
+    def test_lint_flags_chinese_body_below_english_abstract(self):
+        self.source.write_text("Abstract: We evaluated two models.\n\n我们比较了两种模型。", encoding="utf-8")
+        code, result = call("writing", "lint", self.source)
+        self.assertEqual((code, result["screen"]), (3, "REVISE"))
+        hit = result["findings"]["P001"]
+        self.assertEqual((hit["rule"], hit["location"]), ("MANUSCRIPT_LANGUAGE", "line 3"))
+        self.assertEqual(call("writing", "lint", self.source, "--manuscript-language", "both")[0], 0)
+
+    def test_legacy_authorization_replays_without_adding_new_fields(self):
+        self.args.new = "txt"
+        self.args.manuscript_language = "zh"
+        _, files = self.proposal("", "本文比较两个模型。")
+        draft = json.loads(files["authorization.draft.json"])
+        del draft["binding"]["manuscript_language"]
+        files["authorization.draft.json"] = encoded(draft)
+        proof, output = self.revise(files)
+        self.assertEqual(proof["binding"], draft["binding"])
+        self.assertEqual(proof["prose"], {})
+        self.assertEqual(output["clean.txt"].decode(), "本文比较两个模型。")
+
     def test_caveats_and_negative_results_are_not_automatic_failures(self):
         for passage in ("The study was observational. The association does not establish causality.",
                         "M10 outperformed our model on all five metrics.",
@@ -77,7 +123,7 @@ class ProseTests(unittest.TestCase):
                                         ("We evaluated two datasets.", "NO_MATCH", 0)):
             self.source.write_text(contents, encoding="utf-8")
             digest = file_hash(self.source)
-            result, obj = call("writing", "lint", self.source)
+            result, obj = call("writing", "lint", self.source, "--manuscript-language", "both")
             self.assertEqual((result, obj["screen"]), (code, screen))
             self.assertEqual(file_hash(self.source), digest)
             self.assertTrue(obj["independent_review_required"])

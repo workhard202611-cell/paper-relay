@@ -180,6 +180,13 @@ def build(step, task_id):
         instructions += " 受阻实验仍未解决，排除在本轮允许范围之外。"
     skill = f"roles/{SKILLS[role]}/SKILL.md" if role in SKILLS else None
     profile = state.get("study_profile")
+    if mode == "ACTIVE" and stage in ("PROPOSE", "APPROVE_EDITS", "WRITE", "R4", "R5"):
+        language = state.get("manuscript_language")
+        if language:
+            instructions += " 正文语种为" + {"en": "英文", "zh": "中文", "both": "中英双语"}[language] + "。"
+        else:
+            instructions += " 新稿默认英文，已有稿件沿用原语种。"
+        instructions += " 核对题名、摘要、正文、图表和附录，给作者的理由用中文。"
     if profile and mode == "ACTIVE":
         instructions += f" 研究方案 {profile} 见 protocols/v1/experiment-preview.md。"
         instructions += PROFILE_TASKS.get(stage, "").format(profile=profile)

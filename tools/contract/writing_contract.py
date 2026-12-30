@@ -60,6 +60,11 @@ def read_packet(path, pin, writer):
     return packet
 
 
+def language_option(cmd, default=None):
+    cmd.add_argument("--manuscript-language", choices=("en", "zh", "both"), default=default,
+                     help="author's manuscript language (new work defaults to English, notes are separate)")
+
+
 def source_args(cmd, *, approval):
     group = cmd.add_mutually_exclusive_group(required=True)
     group.add_argument("--manuscript", type=Path, help="unchanged UTF-8 source of this round")
@@ -69,3 +74,5 @@ def source_args(cmd, *, approval):
     if approval:
         cmd.add_argument("--authorization", required=True, type=Path, help="actual author decision")
         cmd.add_argument("--authorization-sha256", required=True, help="independent author decision digest")
+    else:
+        language_option(cmd)

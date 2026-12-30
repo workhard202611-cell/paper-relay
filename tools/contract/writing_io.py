@@ -5,7 +5,7 @@ from pathlib import Path
 from .common import control, file_hash, require, sha
 from . import alignment, exemplars, humanizer, prose
 from .revisions import render
-from .writing_contract import read_packet, source_args
+from .writing_contract import language_option, read_packet, source_args
 
 
 def execute(args):
@@ -16,7 +16,7 @@ def execute(args):
     if args.action == "humanizer":
         return humanizer.run(args)
     if args.action == "lint":
-        return prose.screen(args.source)
+        return prose.screen(args.source, args.manuscript_language)
     packet = read_packet(args.packet, args.sha256, args.writer)
     if args.action == "check":
         return dict(gate="WRITING_READY" if packet["targets"] else "WRITING_HELD",
@@ -61,8 +61,9 @@ def add_parser(commands):
     mode = align.add_mutually_exclusive_group()
     mode.add_argument("--init", action="store_true", help="create a new unfinished mapping for the writer")
     mode.add_argument("--report-dir", type=Path, help="create private HTML, CSV and checks in a new directory")
-    lint = actions.add_parser("lint", help="screen a manuscript for defensive prose, without editing it")
+    lint = actions.add_parser("lint", help="screen manuscript language and defensive prose without editing")
     lint.add_argument("source", type=Path)
+    language_option(lint, default="en")
     final = actions.add_parser("humanizer", help="verify offline writing skills and optionally compare two text copies")
     final.add_argument("--language", choices=("en", "zh", "both"), default="both",
                        help="language of manuscript prose, not the author's notes")

@@ -43,12 +43,17 @@ def proposals(result, source, data, new=False):
     return items, positions
 
 
-def approval(args, binding, items, result, *, allow_empty=False):
+def read_authorization(args):
     raw = control(args.authorization)
     require(sha(raw) == digest(args.authorization_sha256, "approval digest"),
             "author record differs from independent digest")
     record = parse_json(raw, "author authorization")
     fields(record, "binding author_ref approved_at decisions", "authorization")
+    require(isinstance(record["binding"], dict), "invalid authorization binding")
+    return record, sha(raw)
+
+
+def approval(record, binding, items, result, *, allow_empty=False):
     require(canonical(record["binding"]) == canonical(binding),
             "authorization for another manuscript, proposal, author or evidence version")
     text(record["author_ref"], "author decision reference")
@@ -61,7 +66,6 @@ def approval(args, binding, items, result, *, allow_empty=False):
     for iid, choice in choices.items():
         require(choice in ("APPROVED", "DEFERRED", "REJECTED", "UNANSWERED"), f"{iid}: invalid author choice")
     require(allow_empty or "APPROVED" in choices.values(), "no approved edit, do not create a manuscript copy")
-    return record, sha(raw)
 
 
 def changes(source, items, positions, choices, new=False):
@@ -110,12 +114,21 @@ def render(packet, args, *, propose=False):
     source = baseline.decode("utf-8")
     require("\x00" not in source, "expected a text manuscript")
     items, positions = proposals(packet, source, edits, new)
-    screening = {key: prose.proposed(key, item) for key, item in items.items()}
+    if propose:
+        language = getattr(args, "manuscript_language", None) or ("en" if new else None)
+    else:
+        # Replay the pinned decision, including historical approvals without a language field.
+        decision, pin = read_authorization(args)
+        language = decision["binding"].get("manuscript_language")
+    require(language in (None, "en", "zh", "both"), "invalid manuscript language")
+    screening = {key: prose.proposed(key, item, language) for key, item in items.items()}
     binding = {key: packet[key] for key in ("project", "author", "reviewer", "writer",
                                              "plan_sha256", "archive_sha256", "review_sha256")}
     binding.update(protocol=VERSION, writing_sha256=digest(args.sha256, "handoff digest"),
                    round_id=ident(args.round_id, "writing round"), mode="NEW" if new else "REVISION",
                    manuscript_sha256=sha(baseline), source_format=suffix, edits_sha256=sha(edits))
+    if language:
+        binding["manuscript_language"] = language
     if propose:
         # Only new proposals need the writer's resources. Historical approvals and R4/R5
         # must remain reproducible from pinned edits without access to the writer's role.
@@ -124,6 +137,7 @@ def render(packet, args, *, propose=False):
         lines = ["# 待作者审阅的文字建议", "", "核对原句、拟写文字、依据和限定范围。"
                  "仅有实验批准或审稿通过并不授权写作。", "",
                  "请按最终拟文逐项决定。重点核对语言润色后保留的比较对象、数值与适用范围。批准后不再自动改写。", ""]
+        lines += ["正文语种　" + {"en": "英文", "zh": "中文", "both": "中英双语", None: "沿用原稿"}[language], ""]
         for iid, item in items.items():
             tid = item["target_id"]
             lines += [f"## {md(iid)} · {md(item['location'])}", "",
@@ -138,7 +152,7 @@ def render(packet, args, *, propose=False):
                       polish_resources=resources,
                       manuscript_authorized=False)
         return status, {"authorization.draft.json": encoded(draft), "proposals.md": "\n".join(lines).encode()}
-    decision, pin = approval(args, binding, items, packet)
+    approval(decision, binding, items, packet)
     if args.action == "revise":
         require(pin == sha(control(args.authorization)), "author decision changed")
     clean, chunks = changes(source, items, positions, decision["decisions"], new)
@@ -150,7 +164,7 @@ def render(packet, args, *, propose=False):
     diff = "".join(line if line.endswith("\n") else line + "\n\\ No newline at end of file\n" for line in patch)
     applied = [iid for _, _, iid in positions if decision["decisions"][iid] == "APPROVED"]
     proof = dict(gate="TEXT_COPY_CREATED", binding=binding, authorization_sha256=pin,
-                 prose=prose.inspect(clean, items, applied),
+                 prose=prose.inspect(clean, items, applied, language=language),
                  decisions=decision["decisions"], applied=applied, approved_at=decision["approved_at"],
                  clean_sha256=sha(clean.encode()), publication_authorized=False)
     return proof, {filename: clean.encode(), "highlight.html": highlight(chunks).encode(),
